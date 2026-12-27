@@ -1,0 +1,362 @@
+{
+  "version": "0.1.0",
+  "project": "b11b0dd2-f43b-5143-8baa-b1298460b1a0",
+  "entities": [
+    {
+      "id": "74902689-fcbc-5829-86c0-4e13a459ab2b",
+      "visibility": "private",
+      "kind": "person",
+      "label": "Kind A"
+    },
+    {
+      "id": "e2e792d4-cb80-5d3b-a1f6-f9c6dd6f1570",
+      "visibility": "private",
+      "kind": "person",
+      "label": "Kind B"
+    },
+    {
+      "id": "427d0cd5-5646-5689-aba2-5b0b21bef349",
+      "visibility": "private",
+      "kind": "person",
+      "label": "Patin P"
+    },
+    {
+      "id": "1593b9eb-c93b-5da6-a295-d67f4498f1e6",
+      "visibility": "private",
+      "kind": "person",
+      "label": "Elternteil M"
+    },
+    {
+      "id": "ab685f5d-7a95-562a-b4cd-cbd6968009e2",
+      "visibility": "private",
+      "kind": "event",
+      "label": "Taufe A"
+    },
+    {
+      "id": "fc547ef8-5a3a-554e-8d51-86a9bd66c7f9",
+      "visibility": "private",
+      "kind": "event",
+      "label": "Taufe B"
+    },
+    {
+      "id": "1b89ace2-556b-5434-be92-c9e0a5c286f4",
+      "visibility": "private",
+      "kind": "place",
+      "label": "Beispieldorf",
+      "extensions": {
+        "org.example.maps": {
+          "version": "1.0.0",
+          "data": {
+            "oldLabel": "Musterdorf"
+          }
+        }
+      }
+    },
+    {
+      "id": "c5f14e1c-be95-53da-a6ad-34155528d681",
+      "visibility": "private",
+      "kind": "source",
+      "label": "Musterbuch"
+    },
+    {
+      "id": "8347fd2f-e03c-5f13-854c-cc079a0563f1",
+      "visibility": "private",
+      "kind": "source",
+      "label": "Abschrift des Musterbuchs"
+    },
+    {
+      "id": "d642bf33-3318-5d8a-8e1c-7e19f64ceb16",
+      "visibility": "private",
+      "kind": "source",
+      "label": "Familiennotiz"
+    }
+  ],
+  "activities": [
+    {
+      "id": "edd885c0-880e-5f4c-a123-cc0be6a61a22",
+      "visibility": "private",
+      "method": "manual_review",
+      "actor": "Testperson",
+      "at": "2026-01-03T10:00:00Z"
+    }
+  ],
+  "citations": [
+    {
+      "id": "46e1ecca-8de1-5400-a051-95447564c66d",
+      "visibility": "private",
+      "source": "c5f14e1c-be95-53da-a6ad-34155528d681",
+      "locator": "Blatt 1",
+      "group": "0c95d8d5-cf90-5488-895f-e974c4fc46cf",
+      "kind": "original",
+      "excerpt": "Kind A, Elternteil M, Patin P, Taufe 1881 in Beispieldorf"
+    },
+    {
+      "id": "98e75f26-9023-5e08-b2ee-42624632e10d",
+      "visibility": "private",
+      "source": "c5f14e1c-be95-53da-a6ad-34155528d681",
+      "locator": "Blatt 2",
+      "group": "2dc526d6-e66d-52bb-a16f-1a275b10a1ac",
+      "kind": "original",
+      "excerpt": "Kind B, Elternteil M, Patin P, Taufe 1884 in Beispieldorf"
+    },
+    {
+      "id": "09129e4e-7f11-5b29-a712-b35ba933996a",
+      "visibility": "private",
+      "source": "8347fd2f-e03c-5f13-854c-cc079a0563f1",
+      "locator": "Zeile 5",
+      "group": "0c95d8d5-cf90-5488-895f-e974c4fc46cf",
+      "kind": "copy",
+      "excerpt": "Taufe A 1881"
+    },
+    {
+      "id": "62fcda46-cce6-51a6-bedb-7dffa7527cb5",
+      "visibility": "private",
+      "source": "d642bf33-3318-5d8a-8e1c-7e19f64ceb16",
+      "locator": "Seite 1",
+      "group": "cf5ed0f7-f684-5450-bc99-cd29462d3947",
+      "kind": "memory",
+      "excerpt": "Taufe A vermutlich 1882"
+    }
+  ],
+  "claims": [
+    {
+      "id": "77249f25-575a-59e2-80f5-b754dcc78c71",
+      "visibility": "private",
+      "subject": "1593b9eb-c93b-5da6-a295-d67f4498f1e6",
+      "predicate": "genealogy.recorded_parent_of",
+      "value": {
+        "target": "74902689-fcbc-5829-86c0-4e13a459ab2b"
+      },
+      "status": "verified",
+      "evidence": [
+        {
+          "citation": "46e1ecca-8de1-5400-a051-95447564c66d",
+          "stance": "supports"
+        }
+      ],
+      "activity": "edd885c0-880e-5f4c-a123-cc0be6a61a22",
+      "recorded": "2026-01-03T10:00:00Z",
+      "reason": "Im synthetischen Testfall durch Sichtprüfung bestätigt."
+    },
+    {
+      "id": "d84577e2-afe7-589a-b608-e8067d6fa16f",
+      "visibility": "private",
+      "subject": "74902689-fcbc-5829-86c0-4e13a459ab2b",
+      "predicate": "event.baptized",
+      "value": {
+        "target": "ab685f5d-7a95-562a-b4cd-cbd6968009e2"
+      },
+      "status": "verified",
+      "evidence": [
+        {
+          "citation": "46e1ecca-8de1-5400-a051-95447564c66d",
+          "stance": "supports"
+        }
+      ],
+      "activity": "edd885c0-880e-5f4c-a123-cc0be6a61a22",
+      "recorded": "2026-01-03T10:00:00Z",
+      "reason": "Im synthetischen Testfall durch Sichtprüfung bestätigt."
+    },
+    {
+      "id": "872d2c39-50dd-515a-9d28-362bc7473f5a",
+      "visibility": "private",
+      "subject": "427d0cd5-5646-5689-aba2-5b0b21bef349",
+      "predicate": "event.godparent",
+      "value": {
+        "target": "ab685f5d-7a95-562a-b4cd-cbd6968009e2"
+      },
+      "status": "verified",
+      "evidence": [
+        {
+          "citation": "46e1ecca-8de1-5400-a051-95447564c66d",
+          "stance": "supports"
+        }
+      ],
+      "activity": "edd885c0-880e-5f4c-a123-cc0be6a61a22",
+      "recorded": "2026-01-03T10:00:00Z",
+      "reason": "Im synthetischen Testfall durch Sichtprüfung bestätigt."
+    },
+    {
+      "id": "8cf1f688-f537-5c8f-b3f4-64cb041c87c7",
+      "visibility": "private",
+      "subject": "ab685f5d-7a95-562a-b4cd-cbd6968009e2",
+      "predicate": "event.place",
+      "value": {
+        "target": "1b89ace2-556b-5434-be92-c9e0a5c286f4"
+      },
+      "status": "verified",
+      "evidence": [
+        {
+          "citation": "46e1ecca-8de1-5400-a051-95447564c66d",
+          "stance": "supports"
+        }
+      ],
+      "activity": "edd885c0-880e-5f4c-a123-cc0be6a61a22",
+      "recorded": "2026-01-03T10:00:00Z",
+      "reason": "Im synthetischen Testfall durch Sichtprüfung bestätigt."
+    },
+    {
+      "id": "3da991e5-61d6-5b87-b22b-ead3379a34e0",
+      "visibility": "private",
+      "subject": "1593b9eb-c93b-5da6-a295-d67f4498f1e6",
+      "predicate": "genealogy.recorded_parent_of",
+      "value": {
+        "target": "e2e792d4-cb80-5d3b-a1f6-f9c6dd6f1570"
+      },
+      "status": "verified",
+      "evidence": [
+        {
+          "citation": "98e75f26-9023-5e08-b2ee-42624632e10d",
+          "stance": "supports"
+        }
+      ],
+      "activity": "edd885c0-880e-5f4c-a123-cc0be6a61a22",
+      "recorded": "2026-01-03T10:00:00Z",
+      "reason": "Im synthetischen Testfall durch Sichtprüfung bestätigt."
+    },
+    {
+      "id": "2b127c20-d141-58d9-83aa-a4d961e847ba",
+      "visibility": "private",
+      "subject": "e2e792d4-cb80-5d3b-a1f6-f9c6dd6f1570",
+      "predicate": "event.baptized",
+      "value": {
+        "target": "fc547ef8-5a3a-554e-8d51-86a9bd66c7f9"
+      },
+      "status": "verified",
+      "evidence": [
+        {
+          "citation": "98e75f26-9023-5e08-b2ee-42624632e10d",
+          "stance": "supports"
+        }
+      ],
+      "activity": "edd885c0-880e-5f4c-a123-cc0be6a61a22",
+      "recorded": "2026-01-03T10:00:00Z",
+      "reason": "Im synthetischen Testfall durch Sichtprüfung bestätigt."
+    },
+    {
+      "id": "9be100b2-2332-530b-b2b2-bb2da75d342e",
+      "visibility": "private",
+      "subject": "427d0cd5-5646-5689-aba2-5b0b21bef349",
+      "predicate": "event.godparent",
+      "value": {
+        "target": "fc547ef8-5a3a-554e-8d51-86a9bd66c7f9"
+      },
+      "status": "verified",
+      "evidence": [
+        {
+          "citation": "98e75f26-9023-5e08-b2ee-42624632e10d",
+          "stance": "supports"
+        }
+      ],
+      "activity": "edd885c0-880e-5f4c-a123-cc0be6a61a22",
+      "recorded": "2026-01-03T10:00:00Z",
+      "reason": "Im synthetischen Testfall durch Sichtprüfung bestätigt."
+    },
+    {
+      "id": "ca91d8c4-73e3-58ae-8199-c6d84b543796",
+      "visibility": "private",
+      "subject": "fc547ef8-5a3a-554e-8d51-86a9bd66c7f9",
+      "predicate": "event.place",
+      "value": {
+        "target": "1b89ace2-556b-5434-be92-c9e0a5c286f4"
+      },
+      "status": "verified",
+      "evidence": [
+        {
+          "citation": "98e75f26-9023-5e08-b2ee-42624632e10d",
+          "stance": "supports"
+        }
+      ],
+      "activity": "edd885c0-880e-5f4c-a123-cc0be6a61a22",
+      "recorded": "2026-01-03T10:00:00Z",
+      "reason": "Im synthetischen Testfall durch Sichtprüfung bestätigt."
+    },
+    {
+      "id": "617fb748-a3ae-5b33-a988-cb4a8e93abbf",
+      "visibility": "private",
+      "subject": "ab685f5d-7a95-562a-b4cd-cbd6968009e2",
+      "predicate": "event.date",
+      "value": {
+        "date": {
+          "original": "1881",
+          "precision": "year",
+          "earliest": "1881-01-01",
+          "latest": "1881-12-31",
+          "calendar": "gregorian"
+        }
+      },
+      "status": "disputed",
+      "evidence": [
+        {
+          "citation": "46e1ecca-8de1-5400-a051-95447564c66d",
+          "stance": "supports"
+        },
+        {
+          "citation": "09129e4e-7f11-5b29-a712-b35ba933996a",
+          "stance": "supports"
+        },
+        {
+          "citation": "62fcda46-cce6-51a6-bedb-7dffa7527cb5",
+          "stance": "contradicts"
+        }
+      ],
+      "activity": "edd885c0-880e-5f4c-a123-cc0be6a61a22",
+      "recorded": "2026-01-03T10:00:00Z",
+      "reason": "Synthetischer Prüffall. Herkunft der Jahresangaben vergleichen."
+    },
+    {
+      "id": "8f6fca42-d658-5b79-965c-e21639b09fbd",
+      "visibility": "private",
+      "subject": "ab685f5d-7a95-562a-b4cd-cbd6968009e2",
+      "predicate": "event.date",
+      "value": {
+        "date": {
+          "original": "1882",
+          "precision": "year",
+          "earliest": "1882-01-01",
+          "latest": "1882-12-31",
+          "calendar": "gregorian"
+        }
+      },
+      "status": "disputed",
+      "evidence": [
+        {
+          "citation": "62fcda46-cce6-51a6-bedb-7dffa7527cb5",
+          "stance": "supports"
+        },
+        {
+          "citation": "46e1ecca-8de1-5400-a051-95447564c66d",
+          "stance": "contradicts"
+        }
+      ],
+      "activity": "edd885c0-880e-5f4c-a123-cc0be6a61a22",
+      "recorded": "2026-01-03T10:00:00Z",
+      "reason": "Synthetischer Prüffall. Herkunft der Jahresangaben vergleichen."
+    },
+    {
+      "id": "158f9943-f731-5c5d-9fd5-e3ff22b12093",
+      "visibility": "private",
+      "subject": "fc547ef8-5a3a-554e-8d51-86a9bd66c7f9",
+      "predicate": "event.date",
+      "value": {
+        "date": {
+          "original": "1884",
+          "precision": "year",
+          "earliest": "1884-01-01",
+          "latest": "1884-12-31",
+          "calendar": "gregorian"
+        }
+      },
+      "status": "verified",
+      "evidence": [
+        {
+          "citation": "98e75f26-9023-5e08-b2ee-42624632e10d",
+          "stance": "supports"
+        }
+      ],
+      "activity": "edd885c0-880e-5f4c-a123-cc0be6a61a22",
+      "recorded": "2026-01-03T10:00:00Z",
+      "reason": "Im synthetischen Testfall durch Sichtprüfung bestätigt."
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+/* Bewegung dient der Orientierung. Ein kurzer Akzent auf der Spur, danach
+   Ruhe zum Lesen. Orange bleibt der Fokus, Petrol kennzeichnet die Verbindung. */
+:root {--trace:#327167;--settle:cubic-bezier(.2,.7,.25,1)}
+.restore-children {
+  position:absolute;transform:translate(-50%,-50%);white-space:nowrap;
+  border:1px solid #c9b18f;border-radius:20px;background:var(--paper);
+  padding:7px 14px;box-shadow:var(--shadow);color:var(--bronze);font-weight:600
+}
+.restore-children:hover {background:var(--pale)}
+.control button:disabled {background:transparent;color:var(--muted);opacity:.45}
+.edges {pointer-events:none}
+.edges .overlay:not(.traced) {stroke:none}
+.edges path.traced {stroke:var(--trace);stroke-width:3.3;stroke-linecap:round}
+:is(.link-label,.collapse,.union).traced {
+  background:var(--trace);color:white;border-color:var(--trace);box-shadow:0 0 0 4px #33726316
+}
+.node.traced:not(.selected) {border-color:var(--trace);box-shadow:0 0 0 3px #32716721,0 5px 16px #2b665524}
+.node.traced,.node:focus-visible {opacity:1;z-index:1}
+.node[data-relation]:after {
+  content:attr(data-relation);position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);
+  pointer-events:none;white-space:nowrap;background:#315f54;color:white;padding:5px 12px;
+  box-shadow:0 3px 6px #61432116;border-radius:20px;font:600 14px/1.2 "Segoe UI",sans-serif
+}
+.node.bottom-node[data-relation]:after {top:auto;bottom:calc(100% + 7px)}
+.node[data-relation] {z-index:2}
+.node.selected[data-relation]:after {background:#9e491e}
+.likeness {position:relative;flex:none}
+.age {
+  position:absolute;bottom:-4px;right:-5px;color:#234e46;background:#edf5ee;
+  white-space:nowrap;border:1px solid #91ada3;border-radius:20px;padding:2px 6px;
+  box-shadow:0 1px 3px #3127131a;font:600 13px/1.1 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums
+}
+.selected .age {color:#783410;background:#fff2dc;border-color:#cc8b55}
+
+/* Bei einem Ereignis wechseln Markierungen gemeinsam, ohne die Projektion
+   neu aufzubauen. Der Kreis bleibt unabhängig von der Farbe erkennbar. */
+.event.featured .medal,.event[aria-current=step] .medal {background:var(--accent);color:white;box-shadow:0 0 0 4px #bd54161b}
+.event.featured b,.event[aria-current=step] b,.row.featured b,.lifeline>.featured {color:var(--accent)}
+.bar .disputed {border-style:dashed!important}
+.bar button.featured {box-shadow:0 0 0 4px #fff8f1,0 0 0 6px var(--accent);z-index:2}
+.bar:after {pointer-events:none}
+.map .future {opacity:.14}
+.town.featured span {outline:2px solid var(--accent)}
+.telling .fan-root .photo,.featured:is(.node,.row) .photo {
+  outline:2px solid var(--accent2);outline-offset:3px
+}
+.sector.featured {outline:2px solid var(--trace);outline-offset:2px}
+.chapter-choices {display:flex;align-items:center;gap:12px;margin:18px 0 12px}
+.chapter-choices button {flex:1;height:44px;font-size:14px}
+.chapter-choices .primary {margin:0}
+article .primary {margin-top:22px}
+
+/* Bei geschlossener Zeitreise bleibt nur die schmale Jahresleiste.
+   Die Station beansprucht eigenen Platz und verdeckt deshalb keinen Knoten. */
+#workspace {grid-template-columns:minmax(0,1fr);--episode-height:90px}
+#workspace.telling:before {background-position:center bottom calc(var(--rail) + var(--episode-height))}
+#time {min-width:0}
+.playback,.time-options,#episode,.episode-body,.episode-portraits {display:flex;align-items:center}
+.playback {gap:10px}
+.playback [data-action=chapters] {font-size:14px;font-weight:600;gap:4px;min-height:38px}
+.time-options {gap:6px}
+.time-options button,#episode>button {min-width:34px;min-height:36px;border-radius:8px}
+.time-options button:hover,#episode>button:hover:enabled {background:var(--pale)}
+.time-options [data-action=speed] {font-size:13px;font-weight:600;min-width:44px;font-variant-numeric:tabular-nums}
+#episode {
+  gap:12px;min-height:var(--episode-height);padding:10px 0;justify-content:center;
+  border-bottom:1px solid var(--rule)
+}
+#episode [data-action=previous] svg {transform:rotate(180deg)}
+#episode>button:disabled {opacity:.32}
+.episode-copy {flex:1;min-width:0}
+.episode-body {gap:16px}
+.episode-body small {font:600 13px/1.35 "Segoe UI",sans-serif;color:#934215;margin:0 0 4px}
+.episode-body p {font:clamp(16px,1.22vw,21px)/1.28 var(--serif);text-wrap:pretty}
+.episode-portraits {flex:none}
+.episode-portraits .photo {width:48px;box-shadow:0 0 0 2px var(--paper),0 0 0 3px #d4bea0}
+.episode-portraits .photo+.photo {margin-left:-13px}
+.source-link {
+  font-size:13px;font-weight:600;color:#934215;gap:7px;
+  border:1px solid #dbc3a5;background:var(--paper);padding:0 11px
+}
+.marks i {
+  position:absolute;top:50%;transform:translate(-50%,-50%);
+  width:7px;height:7px;border-radius:50%;background:#a25b2c;box-shadow:0 0 0 1px var(--paper)
+}
+.marks i.peek {background:var(--trace);box-shadow:0 0 0 2px var(--paper),0 0 0 5px #32716755}
+#year {height:36px;top:-17px;z-index:1}
+#time output {pointer-events:none;font-variant-numeric:tabular-nums}
+#time output:after {border-top-width:5px}
+#time output,#time .track {touch-action:pan-y}
+
+/* Ein einziger animierter Prozentwert steuert Jahresmarke, Linie und
+   Lebensbalken. Beim freien Ziehen ohne Übergang direkt am Finger bleiben. */
+@property --pos {syntax:"<percentage>";inherits:true;initial-value:0%}
+#year {opacity:0}
+.track:has(#year:focus-visible) {outline:2px solid #377374;outline-offset:10px}
+.track:after {
+  content:"";position:absolute;top:50%;left:var(--pos);transform:translate(-50%,-50%);
+  width:12px;height:12px;border:2px solid #fff9ee;box-shadow:0 0 0 1px #c36327;
+  background:#c36327;border-radius:50%;pointer-events:none
+}
+@media (forced-colors:active) {
+  #year {opacity:1;appearance:auto}
+  .track:after {display:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .diagram.zooming {transition:transform .23s var(--settle)}
+  .node,.union,.expand,.collapse,.link-label,.row,.sector,.visited,.geo-pin i,.origin-label,.origin-row,.medal {
+    transition:background-color .18s,color .18s,box-shadow .18s,border-color .18s,opacity .28s,translate .2s var(--settle),scale .18s
+  }
+  .slice,.origin-link,.map-link,.origin-dot,.map [data-until] {transition:opacity .25s,stroke-width .2s}
+  .edges .traced:not(.social) {stroke-dasharray:1;animation:draw-link .32s var(--settle) var(--delay) backwards}
+  .node[data-relation]:after,.episode-body,dialog[open],.age {animation:appear .24s var(--settle)}
+  .telling.running {transition:--pos .55s var(--settle)}
+  .featured .photo,.featured .medal,.town.featured svg,.geo-pin.linked i {animation:acknowledge .5s var(--settle)}
+  .primary,#play {transition:background .16s,box-shadow .2s,scale .16s}
+  :is(#play,.primary,.expand,.collapse,.union):active {scale:.96}
+  @media (hover:hover) {
+    .node:hover {translate:0 -3px}
+    .union:hover,.expand:hover,.collapse:hover {scale:1.09}
+    .primary:hover,#play:hover {box-shadow:0 4px 12px #9f411c38}
+  }
+}
+@keyframes draw-link {from {stroke-dashoffset:var(--entry)} to {stroke-dashoffset:0}}
+@keyframes appear {from {opacity:0;translate:0 4px} to {opacity:1;translate:0 0}}
+@keyframes acknowledge {0%,100% {scale:1} 42% {scale:1.06}}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important}
+}
+@media (max-width:1100px) {
+  #episode {gap:6px}
+  .episode-body {gap:12px}
+  .episode-portraits .photo {width:39px}
+}
+@media (max-width:620px), (min-width:861px) and (max-width:1010px) {
+  .source-link {padding:0}
+  .source-link span,.episode-portraits {display:none}
+  #episode {gap:3px}
+  .episode-body small {font-size:12px}
+  .episode-body p {font-size:15px}
+  .transport {gap:26px}
+}
+@media (max-width:620px) {
+  #workspace {--episode-height:116px}
+  .playback {gap:2px}
+  .playback [data-action=chapters] {font-size:0;gap:0;min-width:26px}
+  .playback [data-action=chapters] svg {width:19px;height:19px}
+  .time-options {gap:0}
+  .time-options [data-action=speed] {min-width:36px}
+  .time-options button {min-width:30px}
+  #time .ticks span:not(:first-child,:nth-child(5),:last-child) {display:none}
+  #time .ticks span:last-child {display:block}
+  #time .ticks span {font-size:12px}
+  .marks i {width:5px;height:5px}
+  .age {font-size:12px;padding:2px 4px;bottom:-2px;right:-13px}
+  .node[data-relation]:after {font-size:13px;padding:4px 7px}
+  .chapter-choices {gap:6px}
+  .chapter-choices button {font-size:13px;gap:5px}
+}

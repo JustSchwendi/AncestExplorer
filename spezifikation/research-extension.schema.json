@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/ancestexplorer/0.2.0/research-extension.schema.json",
+  "title": "AncestExplorer Forschungsdaten-Erweiterung 0.1.0 (Entwurf)",
+  "type": "object",
+  "properties": {
+    "version": {"const": "0.1.0"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "sourceRecord": {
+          "type": "object",
+          "properties": {
+            "system": {"type": "string", "minLength": 1},
+            "recordType": {"type": "string", "minLength": 1},
+            "key": {"type": "string", "minLength": 1},
+            "originalType": {"type": "string"},
+            "originalStatus": {"type": "string"},
+            "rawLocation": {"type": "string", "minLength": 1}
+          },
+          "required": ["system", "recordType", "key"],
+          "additionalProperties": false
+        },
+        "citationDetails": {
+          "type": "object",
+          "properties": {
+            "url": {"type": "string", "minLength": 1},
+            "accessedOriginal": {"type": "string"},
+            "note": {"type": "string"},
+            "translation": {"type": "string"},
+            "archive": {"type": "string"},
+            "signature": {"type": "string"}
+          },
+          "additionalProperties": false
+        },
+        "assetDetails": {
+          "type": "object",
+          "properties": {
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "paths": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+            "availability": {"enum": ["present", "missing", "external", "unchecked"]}
+          },
+          "additionalProperties": false
+        },
+        "sourceClaim": {
+          "type": "object",
+          "properties": {
+            "originalValue": {"type": "string"},
+            "dateOriginal": {"type": "string"},
+            "placeOriginal": {"type": "string"},
+            "placeCurrent": {"type": "string"},
+            "roleOriginal": {"type": "string"}
+          },
+          "additionalProperties": false
+        },
+        "researchCase": {
+          "type": "object",
+          "properties": {
+            "question": {"type": "string"},
+            "nextStep": {"type": "string"},
+            "statusOriginal": {"type": "string"},
+            "priorityOriginal": {"type": "integer"},
+            "catalogKeys": {"type": "array", "items": {"type": "string"}}
+          },
+          "additionalProperties": false
+        },
+        "researchActivity": {
+          "type": "object",
+          "properties": {
+            "caseKey": {"type": "string"},
+            "catalogKey": {"type": "string"},
+            "statusOriginal": {"type": "string"},
+            "url": {"type": "string"},
+            "locator": {"type": "string"},
+            "documentKey": {"type": "string"},
+            "note": {"type": "string"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["version", "data"],
+  "additionalProperties": false
+}

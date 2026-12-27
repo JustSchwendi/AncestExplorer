@@ -1,0 +1,148 @@
+/* Kartenteil und Fächer teilen sich eine Auswahl und die Ortsfarben. */
+button.control[aria-pressed=true] {background:var(--pale);color:var(--accent);border-color:#c99568}
+#view:has(.geo-panel) {
+  display:grid;grid-template-columns:minmax(0,1.58fr) minmax(365px,1fr);
+  padding:0 2.2vw;gap:14px;cursor:auto;touch-action:auto
+}
+.fan-stage {height:100%;position:relative;min-width:0;overflow:hidden;cursor:grab;touch-action:none}
+.fan-stage:active {cursor:grabbing}
+.fan-art {display:block}
+.fan-root small {margin-top:0;font:15px "Segoe UI",sans-serif}
+.fan-stage .legend {margin-top:54px;font-size:17px}
+.fan-stage .sector {font-size:18px;border-radius:12px;padding:3px;white-space:nowrap}
+.fan-stage .sector small {font-size:15px}
+.fan-stage .sector.unknown {font-size:15px;color:#776c5e}
+
+.origin-link,.map-link {fill:none;stroke:var(--tone);stroke-width:2.6;stroke-linecap:round;opacity:.76;pointer-events:none}
+.origin-dot {fill:var(--tone);stroke:var(--paper);stroke-width:2;pointer-events:none}
+.origin-label {
+  position:absolute;transform:translate(-50%,-50%);white-space:nowrap;
+  font:600 19px var(--serif);color:var(--tone);background:var(--paper);padding:11px 14px;
+  border:1.6px solid var(--tone);border-radius:26px;box-shadow:0 3px 7px #53360718;gap:7px
+}
+.origin-label b {background:color-mix(in srgb,var(--tone) 12%,white);font:600 16px "Segoe UI",sans-serif;
+  min-width:25px;height:25px;border-radius:50%;line-height:25px}
+.origin-choice {order:1;border-color:var(--tone);color:var(--tone);margin-left:auto}
+.origin-choice button:first-child {padding:0 13px;font-size:14px;font-weight:600}
+#controls:has(.origin-choice) .focus {display:none}
+
+/* Ortsvergleich */
+.geo-panel {
+  background:var(--paper);border:1px solid #d5c6b1;border-radius:14px;
+  box-shadow:var(--shadow);overflow:auto;align-self:center;max-height:100%;min-height:0;
+  scrollbar-width:thin
+}
+.geo-heading,.geo-heading h2,.geo-note,.origin-row,.faces {display:flex;align-items:center}
+.geo-heading {justify-content:space-between;padding:18px 20px;gap:6px;flex-wrap:wrap}
+.geo-heading h2 {gap:7px;font-size:22px}
+.geo-heading h2 svg {color:var(--accent)}
+.geo-heading span,.geo-note,.geo-caption {font:13px "Segoe UI",sans-serif;color:var(--muted)}
+.geo-map {position:relative;isolation:isolate;background:#f3eacc;border-block:1px solid #d1bf96}
+.geo-map>svg {width:100%;height:auto;max-height:28vh;display:block}
+.map-link {stroke-width:5;stroke-dasharray:6 10;opacity:.9}
+.geo-map em {position:absolute;font:italic 12px var(--serif);color:#4a6b75;transform:translate(-50%,-50%) rotate(-63deg);left:49%;top:79%;z-index:-1}
+.geo-map .north {position:absolute;top:7%;right:5%;text-align:center;font:14px var(--serif);color:#826838}
+.north:after {content:"";display:block;width:16px;height:25px;background:linear-gradient(90deg,#826838 50%,#bca371 50%);clip-path:polygon(50% 0,100% 100%,50% 69%,0 100%)}
+.geo-pin {position:absolute;transform:translate(-50%,-50%);color:var(--tone)}
+.geo-pin i {display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--tone);border:2px solid white;color:white;box-shadow:0 2px 6px #37260f38}
+.geo-pin b {position:absolute;bottom:calc(100% + 3px);background:#fffcf4f2;white-space:nowrap;border-radius:5px;padding:3px 6px;box-shadow:var(--shadow);font:600 clamp(12px,1.05vw,17px) var(--serif)}
+.geo-pin[data-origin=neusiedl] b {bottom:auto;top:calc(100% + 4px)}
+.geo-pin[data-origin=jois] b {bottom:auto;right:calc(100% + 4px)}
+.geo-pin[data-origin=wien] b {bottom:auto;top:calc(100% + 4px)}
+.geo-pin[data-origin=bruck] b {left:-12px}
+.geo-note {gap:7px;padding:11px 20px;border-bottom:1px solid var(--rule)}
+.geo-note svg {color:var(--accent)}
+.geo-list {padding:5px 12px;color:var(--muted)}
+.origin-row {width:100%;text-align:left;gap:12px;justify-content:flex-start;padding:12px 10px;border-radius:8px;
+  color:var(--ink);font:17px var(--serif)}
+.origin-row small {font:13px "Segoe UI",sans-serif}
+.origin-row i {display:block;height:11px;width:11px;border-radius:50%;background:var(--tone)}
+.faces {margin-left:auto;padding-left:9px}
+.faces .photo {width:35px;margin-left:-9px;border:2px solid var(--paper);box-shadow:none}
+.geo-caption {font-size:12px;padding:10px 20px 14px;border-top:1px solid var(--rule)}
+/* Vorschau per Maus oder Tastatur, dauerhafte Markierung per Klick */
+.origin-active :is(.origin-link,.map-link,.origin-dot):not(.linked) {opacity:.13}
+.origin-active .slice:not(.linked) {fill:#f1ece2}
+.origin-active .fan-stage .sector:not(.linked) {background:transparent;box-shadow:none}
+.origin-active .fan-stage :is(.sector,.fan-initials,.fan-root):not(.linked) {opacity:.35}
+.origin-active .slice.linked {opacity:1}
+.origin-active .origin-link.linked {opacity:1;stroke-width:4}
+.origin-active .map-link.linked {opacity:1;stroke-width:7}
+.origin-active .geo-pin.linked {z-index:2}
+.origin-active .geo-pin.linked i {outline:3px solid var(--tone)}
+.origin-active .origin-row.linked {background:color-mix(in srgb,var(--tone) 11%,white);color:var(--tone)}
+.origin-active .origin-label.linked,.origin-active .geo-pin.linked b {color:white;background:var(--tone)}
+.origin-label.linked b {color:var(--tone)}
+.origin-active .fan-stage .sector.linked,.origin-active .sector.linked small {color:#302110;opacity:1}
+.origin-active .fan-root.linked .photo {outline:3px solid var(--tone)}
+.origin-active .fan-root.linked small {color:var(--tone);font-weight:600}
+@media(min-width:901px) {
+  .geo-panel {display:flex;flex-direction:column;align-self:stretch}
+  .geo-heading,.geo-map,.geo-caption,.geo-note {flex-shrink:0}
+  .geo-list {overflow:auto;scrollbar-width:thin;flex:1}
+  .origin-row {padding:8px 10px}
+  .geo-list:has(.origin-row:nth-child(4)) .origin-row {padding:4px 9px}
+  .geo-panel:has(.origin-row:nth-child(4)) .geo-map>svg {max-height:24vh}
+}
+@media(min-width:901px) and (max-height:800px) {
+  .geo-heading {padding:10px 14px}
+  .geo-note,.geo-caption {padding:6px 14px}
+  .geo-map>svg {height:26vh;min-height:180px}
+  .origin-row {padding:7px 8px;font-size:16px}
+  .origin-row small {margin-top:2px}
+}
+@media(max-width:1100px) {
+  #toolbar:has([data-action=paths]) {flex-wrap:wrap}
+  #view:has(.geo-panel) {grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);padding:0 14px}
+}
+@media(max-width:900px) {
+  #view:has(.geo-panel) {display:block;overflow:auto;touch-action:pan-y;padding-bottom:15px}
+  #view:has(.geo-panel) .fan-stage {height:clamp(235px,58vw,470px);touch-action:pan-y}
+  .geo-panel {max-height:none;max-width:560px;margin:0 auto}
+  .geo-heading {padding:12px 16px}
+  .geo-heading h2 {font-size:19px}
+  .geo-pin b {font-size:13px}
+  .geo-map>svg {max-height:none}
+  .geo-pin[data-origin=bruck] b {left:-22px}
+}
+@media(max-width:620px) {
+  #toolbar:has([data-action=paths]) {grid-template-columns:1fr}
+  .origin-choice button:first-child {padding:0 8px;white-space:normal;font-size:12px;gap:3px}
+  .origin-choice button:first-child svg {display:none}
+  .origin-choice button:last-child {min-width:27px}
+  .fan-stage .sector {font-size:20px}
+  .fan-stage .sector small {font-size:17px}
+  .origin-label {font-size:22px;padding:12px 9px;gap:4px}
+  .origin-label svg {display:none}
+  .origin-label b {font-size:20px}
+  .geo-map em {font-size:10px}
+  .geo-caption {font-size:11px}
+  .geo-pin i {width:22px;height:22px}
+  .geo-pin i svg {width:15px}
+  .geo-pin[data-origin=bruck] b {left:-28px;font-size:12px}
+}
+@media(max-width:900px) {
+  #view:has(.geo-panel) .fan-stage:has(.diagram[data-zoomed]) {touch-action:none}
+}
+
+.geo-options fieldset {border:1px solid var(--rule);border-radius:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:14px;max-height:210px;overflow:auto}
+.geo-options fieldset label {margin:0;gap:6px;cursor:pointer;font-size:14px;min-width:0}
+.geo-options fieldset legend {padding:0 6px;font-weight:600}
+.fan-stage.spacious .sector:not(.unknown) {font-size:23px}
+.fan-stage.spacious .sector small {font-size:18px}
+.fan-stage.dense .sector {font-size:14px;line-height:1.04;padding:2px;max-width:90px;overflow:hidden;text-overflow:ellipsis}
+.fan-stage.dense .sector small {font-size:12px;margin-top:2px}
+.fan-stage.dense .sector.unknown {font-size:12px}
+.fan-stage.dense .sector:not(.unknown) {background:none;box-shadow:none;text-shadow:0 0 3px var(--fill)}
+.fan-stage.dense .legend {gap:18px}
+.slice[data-person] {cursor:pointer}
+.slice[data-person]:is(:focus-visible,:hover) {fill:#e2a563;outline:none}
+.fan-initials {position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:600 13px var(--serif)}
+.fan-info {position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:var(--paper);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:8px 14px;text-align:center;max-width:95%;pointer-events:none}
+.fan-places {position:absolute;inset:0 0 auto;display:flex;gap:8px;overflow:auto}
+.fan-places button {border-radius:20px;border:1px solid var(--rule);padding:7px 12px;white-space:nowrap;background:var(--paper);font-size:14px}
+.fan-places .linked {background:var(--trace);color:white}
+.research .origin-label {max-width:215px;white-space:normal;font-size:16px}
+@media (prefers-reduced-motion:no-preference) {
+  .fan-stage :is(.fan-initials,.fan-root,.sector) {transition:opacity .2s ease}
+}

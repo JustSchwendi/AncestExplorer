@@ -1,0 +1,30 @@
+profil;quellpfad;ziel;regel;bei_unsicherheit
+v2;personen[].id;entity.external;Projektkennung und ID koppeln;Kollision sperren
+v2;personen[].name;entity.label;Arbeitsname;keine belegte Namensform ableiten
+v2;personen[].privat;visibility;privat hat Vorrang;private
+v2;personen[].varianten;entity.aliases;Originalvarianten erhalten;keine Identität ableiten
+v2;inventar[].sha256;asset;Datei über Hash identifizieren;Fehlbestand melden
+v2;fundstellen[].dokument;citation.source;Quellobjekt und digitales Asset unterscheiden;vorläufige Dokumentquelle
+v2;fundstellen[].stelle;citation.locator;Wortlaut in excerpt;Transkription prüfen
+v2;fundstellen[].gruppe;citation.group;gleiche Überlieferung bündeln;Einzelfall prüfen
+v2;aussagen[].Elternteil;genealogy.recorded_parent_of;wert nach person nur nach Rollenprüfung;allgemeine Elternrolle als genealogy.parent_of erhalten
+v2;aussagen[].gegenbelege;claim.evidence;contradicts bei eindeutiger Fundstellen-ID;Text im Rohdatenbereich
+v2;suchliste[];case;Auftrag mit Status und nächstem Schritt;keine Tatsachen erzeugen
+v2;recherche;activity;Protokoll mit Auftrag koppeln;keine Belegwirkung
+551+7;INDI.NAME;person.name;Wiederholungen einzeln;Komponenten im Original erhalten
+551+7;INDI.BIRT;event.born;Person zum Ereignis;kein künstliches Datum
+551+7;INDI.BAPM;event.baptized;Person zum Ereignis;keine Geburt ableiten
+551+7;EVEN.DATE;event.date;Original und normalisierbare Grenzen;Kalender ungeklärt
+551+7;EVEN.PLAC;event.place;Ortskandidat mit Rohform;keine automatische Vereinigung
+551+7;FAM.CHIL;family.member;Quellrolle Kind;Abstammung offen
+551+7;FAM.HUSB/WIFE;family.member;Quellrolle sichern;keine biologische Ableitung
+551+7;FAM.MARR;event.spouse;Partner mit demselben Ereignis verknüpfen;Rolle prüfen
+551+7;SOUR.PAGE;citation.locator;Eintrag statt ganzes Buch;Quellumfang erhalten
+551+7;OBJE.FILE;asset;lokal auflösen;fehlend markieren
+7;HEAD.SCHMA;extensions;URI und Tag sichern;roh erhalten
+GX;persons[].names;person.name;je Namensform und Sprache;Varianten bewahren
+GX;relationships[].ParentChild;genealogy.parent_of;person1 nach person2 als berichtete Elternrolle;Typ prüfen
+GX;events[].roles;event.*;Role-URI auf kontrolliertes Vokabular abbilden;Original-URI sichern
+GX;places[].jurisdiction;place.part_of;Gültigkeit übernehmen;Geometrie getrennt prüfen
+GX;groups[].roles;group.member;Rolle und Zeit erhalten;keine Funktion ergänzen
+GX;sourceDescriptions[];source;Zitate und Quellen getrennt abbilden;Referenzen melden

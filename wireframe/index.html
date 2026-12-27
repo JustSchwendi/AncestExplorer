@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
+  <title>AncestExplorer · Lokale Familienforschung</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/maplibre-gl.js"></script>
+  <script defer src="vendor/world-50m.js"></script>
+  <link rel="stylesheet" href="fan.css">
+  <link rel="stylesheet" href="interaction.css">
+  <link rel="stylesheet" href="research.css">
+  <script defer src="schemas.js"></script>
+  <script defer src="snapshot.js"></script>
+  <script defer src="projection.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="icons.js"></script>
+  <script defer src="fan.js"></script>
+  <script defer src="views.js"></script>
+  <script defer src="dialogs.js"></script>
+  <script defer src="connections.js"></script>
+  <link rel="stylesheet" href="journey.css">
+  <script defer src="locations.js"></script>
+  <script defer src="timeline.js"></script>
+  <script defer src="research.js"></script>
+  <script defer src="project.js"></script>
+  <script defer src="editor.js"></script>
+  <script defer src="map.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header id="header"></header>
+  <main>
+    <section id="workspace" aria-label="Familienforschung">
+      <div id="toolbar"></div>
+      <div id="view"></div>
+      <div id="controls"></div>
+      <div id="time"></div>
+    </section>
+    <aside id="details" aria-label="Personendetails" hidden></aside>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <input hidden type="file" id="snapshot" accept=".json,application/json">
+  <input hidden type="file" id="folder" webkitdirectory multiple>
+  <input hidden type="file" id="picture" accept="image/png,image/jpeg,image/webp">
+  <noscript>Bitte JavaScript aktivieren, um den Entwurf zu erkunden.</noscript>
+</body>
+</html>

@@ -258,6 +258,12 @@ document.addEventListener("click",event=>{
   if(d.family) change({family:d.family,id:families[d.family].parents[0],parents:true,children:true,list:false,tab:"Überblick"})
   if(d.toggle) change({[d.toggle]:!state[d.toggle]})
 })
+document.addEventListener("change",event=>{
+  if(event.target.id!=="generation-count" || !treeScene) return
+  const level=Number(event.target.value)
+  modal.close()
+  fitTreeLevel(level)
+})
 document.addEventListener("keydown",event=>{
   if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k") {event.preventDefault();search()}
   if(!modal.open && event.key==="Escape") {

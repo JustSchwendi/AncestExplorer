@@ -61,6 +61,8 @@
 }
 .generation-wheel [aria-pressed=true],.generation-wheel button:hover {color:var(--accent)}
 .generation-wheel.turning,.generation-wheel.turning button {cursor:grabbing}
+.generation-select {display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0}
+.generation-select select {max-width:55%}
 @media (prefers-reduced-motion:no-preference) {
   .generation-wheel:not(.turning) button {transition:transform .19s ease-out,opacity .19s ease-out}
 }

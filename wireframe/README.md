@@ -4,12 +4,13 @@
 
 ## Im Stammbaum zoomen
 
-Unter **Demo → 8 Generationen ausprobieren** öffnet sich ein fiktiver Stammbaum mit 45 Personen. Über **Forschung → Zurück zur Demo** kommst du zur bearbeitbaren Familie Dragovits mit vier Generationen zurück. Der Wechsel ersetzt den aktuellen Ausschnitt und die Sitzungsbilder.
+Unter **Demo → 8 Generationen ausprobieren** öffnet sich ein fiktiver Stammbaum mit 45 Personen. Über **Forschung → Zurück zur Demo** kommst du zur bearbeitbaren Familie Dragovits mit 73 fiktiven Personen und verzweigten Familienlinien zurück. Der Wechsel ersetzt den aktuellen Ausschnitt und die Sitzungsbilder.
 
 - Mit zwei Fingern, Mausrad oder Trackpad hinein- und herauszoomen. Den Baum mit einem Finger, gedrückter Maustaste oder den Pfeiltasten verschieben.
 - **Globus** rechts neben Baum und Liste schaltet die Wölbung ab vier eingeblendeten Generationen ein oder aus. Beim Verschieben laufen die Karten und Linien über die gewölbte Fläche. Beim Umschalten bleiben Ausschnitt, Zoom und Generationenzahl erhalten.
 - **Bildsymbol** neben dem Globus blendet Fotos in der Stammbaumansicht und der Liste aus oder ein. Zuordnungen bleiben erhalten. Beide Schalter sind beim Start eingeschaltet und gelten für die Sitzung. Die Einstellung für Beispielbilder im Demo-Menü gilt unabhängig davon.
 - **Zahlenrad** neben den Zoomtasten seitlich wischen, mit der Maus ziehen oder eine Zahl antippen. Nach links wischen blendet weitere Generationen ein, nach rechts wischen führt zurück. Auch das Mausrad und bei Tastaturfokus die Pfeiltasten sowie Pos1 und Ende funktionieren. Das Rad folgt dem Zoom und bietet ab drei Generationen jede verfügbare Zwischenstufe an. Die Reihe der Fokusperson zählt mit.
+- Die Generationszahl oben öffnet dieselbe Auswahl; darunter lassen sich weiterhin Eltern und Kinder ein- oder ausblenden.
 - Ein **grüner Hinweis** wie „1 Kind“ an einer Karte zeigt, dass mindestens ein erfasstes Kind im aktuellen Zweig fehlt. Die Zahl zählt alle erfassten Kinder der Person. Antippen öffnet ihren Zweig, der Zurück-Pfeil führt wieder zum vorherigen Ausschnitt. Bei sehr kleinen Punkten zum Lesen hineinzoomen.
 - **+** und **−** zoomen schrittweise. **0** oder die Prozentanzeige setzt den Ausschnitt zurück. Die Taste mit den vier Ecken zeigt alle vorbereiteten Generationen. Beim Herauszoomen werden die Karten zu Namen und schließlich zu Punkten.
 - Die Forschungsansicht zeigt auch offene Elternangaben. Gestrichelte Linien kennzeichnen Verbindungen mit mindestens einer noch nicht geprüften Aussage. Auf eine Beziehungsbeschriftung klicken, um die zugehörigen Aussagen zu prüfen. Das gilt auch zwischen entfernten Vorfahren. Die Regeln des Ahnenfächers bleiben separat.
@@ -46,6 +47,8 @@ Der Browser indiziert beim Laden Eltern, Kinder und Partnerschaften und aktualis
 
 ## Demo erkunden
 
+Die fiktiven Familienlinien führen unter anderem über Güssing, Graz, Leibnitz, Wien, Mödling, Gänserndorf, Neusiedl am See und Linz. Ferenc Péter und Helene Wagner sind mit ihren Kindern Hugo und Ida 1902 in München gemeldet. Die Lebensgeschichte und Karte zeigen die datierten Ortsbelege; eine einzelne Meldung belegt keinen dauerhaften Wohnsitz.
+
 1. **Familie erkunden.** Auf das Ringsymbol „1887“ klicken und den Eintrag im Traubuch öffnen. Mit Esc schließen. Das Plus zwischen Andreas und Maria führt eine Generation zurück. Der Pfeil neben der Überschrift stellt den vorherigen Ausschnitt wieder her.
 2. **Belege vergleichen.** Maria Dragovits in der Kinderreihe wählen, „Netzwerk“ öffnen und auf die Beschriftung „Patin“ klicken. Über das Taufbuch zu Karls Eintrag wechseln. Karolina Binder erscheint in beiden Einträgen. Die Abschrift von Marias Taufe hängt vom Original ab. Die Familiennotiz nennt ein anderes Jahr. „Quellen“ führt direkt zum selben Fall.
 3. **Perspektiven wechseln.** Mit Strg+K nach Josef suchen und Enter drücken. In den Lebenslinien eine Raute anklicken, auf der Karte Jois öffnen und im Ahnenfächer Andreas auswählen. Der Personenbereich zeigt stets den aktuellen Fokus. „Lebensgeschichte“ verknüpft jeden Satz mit einem Eintrag.
@@ -75,7 +78,7 @@ Ein Klick auf die Person in der Mitte öffnet die Personensuche. Nach dem Schlie
 
 **Beispiel**
 
-Bei Josef verbinden sich drei Pfade in Bruck an der Leitha. Für die größere Variante im Stammbaum Maria Dragovits wählen. Dann verteilen sich zehn bekannte Vorfahren auf fünf Orte.
+Bei Josef führen Ortspfade unter anderem nach Bruck an der Leitha und Jois. Über Maria Dragovits und Rosa Nagy lassen sich weitere Vorfahren und ihre Geburtsorte erkunden.
 
 Im **Generationen**-Menü 2 bis 8 Ringe wählen und einzelne Geburtsorte ausblenden. Bei engen Außenringen zeigen Maus oder Tastaturfokus den vollständigen Namen. Eine Ortsauswahl lässt andere Segmente verblassen. Bei mehr als fünf Orten ersetzt eine scrollbare Ortsauswahl die Linien.
 

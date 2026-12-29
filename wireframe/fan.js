@@ -1,6 +1,6 @@
 // Ortsbezug = Geburtsort. Derselbe Ort hat auf Fächer und Karte dieselbe Farbe.
 const originColors = {
-  jois:"#287566", bruck:"#87578a", wien:"#32649b", neusiedl:"#b8561d", eisenstadt:"#96671e"
+  jois:"#287566", bruck:"#87578a", wien:"#32649b", neusiedl:"#b8561d", eisenstadt:"#96671e", muenchen:"#466b8b", linz:"#6f758f", gaenserndorf:"#687c38", moedling:"#9c5e70", guessing:"#a75340", graz:"#4e8060", leibnitz:"#a47a33"
 }
 const rings = ["Eltern","Großeltern","Urgroßeltern","4. Generation","5. Generation","6. Generation","7. Generation","8. Generation"]
 const ringColors = ["#f1c7a6","#cdd8b9","#bfd2dd","#e8bcaf","#e4d59e","#c2d7cc","#cfc3da","#e5c7a6"]
@@ -158,7 +158,7 @@ function originMap(origins) {
   return `<section class="geo-panel" style="${shiftStyle("panel")}" aria-label="Karte der Geburtsorte">
     <div class="geo-heading" data-move="panel" title="Karte verschieben"><h2>${icon("pin",21)} Geburtsorte</h2><span>${count} Vorfahren · ${origins.length} Orte</span></div>
     <div class="geo-map"><svg viewBox="0 0 920 550" preserveAspectRatio="none">${mapBackground()}${state.paths?[...edges.values()].join(""):""}</svg>
-      ${pins}<em>Neusiedler See</em><span class="north">N</span></div>
+      ${pins}<span class="north">N</span></div>
     <p class="geo-note">${icon("home",14)} ${people[state.id].name} · ${home?places[home].name:"Geburt außerhalb der Auswahl"}</p>
     <div class="geo-list">${origins.map(({key,ids})=>`
       <button class="origin-row" data-geo="${key}" data-origin="${key}" aria-pressed="false" style="${originStyle(key)}">

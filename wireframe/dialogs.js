@@ -75,7 +75,9 @@ function story() {
 }
 function generations() {
   const f=families[state.family]
-  show("Generationen", [["parents","Eltern",f.parents.some(k=>parentsOf(k).length)],["children","Kinder",f.children.length]].map(([key,label,enabled])=>
+  const levels=treeScene?`<label class="generation-select">Anzahl der Generationen
+    <select id="generation-count">${treeScene.bounds.map(({count},i)=>`<option value="${i}" ${i===treeScene.level?"selected":""}>${count} Generation${count===1?"":"en"}</option>`).join("")}</select></label>`:""
+  show("Generationen", levels+`<h3>Familienzweige</h3>`+[["parents","Eltern",f.parents.some(k=>parentsOf(k).length)],["children","Kinder",f.children.length]].map(([key,label,enabled])=>
     `<button class="row" data-toggle="${key}" ${enabled?"":"disabled"}>${icon("layers")}<span>${label}</span>${!enabled?"Keine Einträge":state[key]?icon("check"):"Einblenden"}</button>`).join(""))
 }
 function familiesMenu() {

@@ -127,9 +127,5 @@ function mapTreemap(entries) {
   return `<aside class="map-treemap" aria-label="Ortsverteilung"><h2>Wer war wo?</h2><p>${geo.ignoreTimeline?"Alle Jahre":`Im Jahr ${state.year}`}</p><div class="treemap-chart">${tiles||'<p class="treemap-empty">Keine Ortsbelege für diese Auswahl.</p>'}</div><small>Fläche: Personen mit Ortsbeleg. Ein Ereignis belegt keinen dauerhaften Wohnsitz. Ort auswählen für Details.</small></aside>`
 }
 
-function mapBackground() { return `<defs><pattern id="plots" patternUnits="userSpaceOnUse" width="65" height="55" patternTransform="rotate(32)"><path d="M0 0H65V55H0ZM14 0V55M36 0V55" fill="none" stroke="#9e8f60" opacity=".23"/></pattern></defs>
-    <rect width="100%" height="100%" fill="url(#plots)"/>
-    <path fill="#b9c499" d="M0 0H90Q185 45 110 174T186 277L276 345 180 400 0 460ZM850 0H920V268Q822 235 786 149T850 0M289 290Q425 266 434 324T271 399Z"/>
-    <path stroke="#a9c5c6" stroke-width="15" fill="none" d="M120 0Q256 211 514 65T920 91"/>
-    <path fill="#b5cfd0" stroke="#90b5b4" stroke-width="3" d="M381 550Q421 303 555 333T511 399L481 550"/>
-    <g stroke="#c3a778" fill="none" stroke-width="3"><path d="M0 112L184 102 282 134 455 158 490 257 620 314 920 348M51 0L184 102 227 276 224 433 365 411 490 257 654 150 920 171M0 499L224 433 272 550M184 102L326 0M455 158L443 0M620 314L812 550"/></g>` }
+function mapBackground() { return `<defs><pattern id="plots" patternUnits="userSpaceOnUse" width="65" height="55"><path d="M0 0H65V55H0Z" fill="none" stroke="#b3a57d" opacity=".18"/></pattern></defs>
+    <rect width="100%" height="100%" fill="#eee9d9"/><rect width="100%" height="100%" fill="url(#plots)"/>` }

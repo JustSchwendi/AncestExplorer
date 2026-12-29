@@ -45,11 +45,29 @@ const baptisms = {
 let research=null, people=demoPeople
 const year = date => date ? Number(date.slice(-4)) : null
 const years = p => p.life ?? (p.birth || p.death ? `${year(p.birth) ?? "?"} – ${year(p.death) ?? "?"}` : "Lebensdaten offen")
-const parentFamily = id => Object.values(families).find(f => f.children.includes(id))
-const ownFamilies = id => Object.values(families).filter(f => f.parents.includes(id))
+// Beim Start und nach einem Speichervorgang einmal aufbauen. Auch Fächer,
+// Zeitreise und Editor lesen dann dieselben Familien in beiden Richtungen.
+const familyIndex={origin:new Map(),branches:new Map(),keys:new Map()}
+function indexFamilies() {
+  const {origin,branches,keys}=familyIndex
+  origin.clear()
+  branches.clear()
+  keys.clear()
+  for(const [key,f] of Object.entries(families)) {
+    keys.set(f,key)
+    for(const id of f.children) if(!origin.has(id)) origin.set(id,f)
+    for(const id of f.parents) {
+      if(!branches.has(id)) branches.set(id,[])
+      branches.get(id).push(f)
+    }
+  }
+}
+indexFamilies()
+const parentFamily = id => familyIndex.origin.get(id)
+const ownFamilies = id => familyIndex.branches.get(id)||[]
 const ownFamily = id => ownFamilies(id)[0]
 const parentsOf = id => research ? fanParents(id) : parentFamily(id)?.parents || []
-const partnersOf = id => [...new Set(ownFamilies(id).flatMap(f=>f.parents.filter(k=>k!==id)))]
+const partnersOf = id => [...new Set(ownFamilies(id).filter(f=>f.partnerLinked!==false).flatMap(f=>f.parents.filter(k=>k!==id)))]
 const partnerOf = id => partnersOf(id)[0]
 const childrenOf = id => [...new Set(ownFamilies(id).flatMap(f=>f.children))]
 const godchildren = id => Object.keys(baptisms).filter(k => baptisms[k].godparent === id)
@@ -61,7 +79,7 @@ function eventsFor(id) {
   if(p.death) events.push({type:"Tod", icon:"cross", date:p.death, place:p.deathplace, book:p.manual?"Selbsteingabe":"Sterbebuch"})
   for(const f of ownFamilies(id)) {
     const partner=f.parents.find(k=>k!==id)
-    if(f.wedding && f.place && partner) events.push({type:"Heirat", icon:"rings", date:f.wedding, place:f.place, book:"Traubuch", with:partner})
+    if(f.partnerLinked!==false && f.wedding && f.place && partner) events.push({type:"Heirat", icon:"rings", date:f.wedding, place:f.place, book:"Traubuch", with:partner})
   }
   if (b) events.push({type:"Taufe", icon:"drop", date:b.date, place:p.birthplace, book:"Taufbuch", ...b})
   if (["josef","elisabeth"].includes(id)) events.push({type:"Wohnsitz", icon:"home", date:"11.03.1893", place:"wien", book:"Melderegister"})

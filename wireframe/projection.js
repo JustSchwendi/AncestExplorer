@@ -34,9 +34,14 @@ function projectSnapshot(doc) {
     if(c.value.target && c.value.target!==c.subject) related.get(c.value.target).push(c)
   }
   const years=[]
+  const kin=new Map()
   const active=c=>c.status!=="refuted"
   const oneVerified=list=>list.length===1 && list[0].status==="verified"?list[0]:null
   for(const p of Object.values(persons)) {
+    // Gruppiert mehrere Aussagen derselben Richtung, ohne ihren Status oder
+    // ihre Fundstellen zu verlieren. Keine Orts- oder Patenpfade im Stammbaum.
+    const family={parents:new Map(),children:new Map(),partners:new Map()}
+    kin.set(p.id,family)
     const direct=related.get(p.id)
     p.direct=direct
     const relevant=new Set(direct)
@@ -45,7 +50,14 @@ function projectSnapshot(doc) {
       if(persons[other] && other!==p.id) {
         const parent=!!parentTypes[c.predicate]
         const label=parent && c.subject===p.id?"Kind":predicateName(c.predicate)
-        p.links.push({id:other,label,claim:c,parent,up:parent && other===c.subject})
+        const link={id:other,label,claim:c,parent,up:parent && other===c.subject}
+        p.links.push(link)
+        const group=parent?(link.up?family.parents:family.children):
+          c.predicate==="genealogy.partner_of"?family.partners:null
+        if(group) {
+          if(!group.has(other)) group.set(other,[])
+          group.get(other).push(link)
+        }
       }
       if(c.predicate==="residence.at") years.push(...residenceYears(c))
       if(!roles[c.predicate]) continue
@@ -84,6 +96,6 @@ function projectSnapshot(doc) {
   }
   const min=years.reduce((a,b)=>Math.min(a,b),Infinity)
   const max=years.reduce((a,b)=>Math.max(a,b),-Infinity)
-  return {doc,entities,persons,hasBirthPlaces:Object.values(persons).some(p=>p.birthplace),claims,citations,related,replaced,first:Object.keys(persons)[0]??null,
+  return {doc,entities,persons,kin,hasBirthPlaces:Object.values(persons).some(p=>p.birthplace),claims,citations,related,replaced,first:Object.keys(persons)[0]??null,
     min:years.length?min:null,max:years.length?max:null}
 }

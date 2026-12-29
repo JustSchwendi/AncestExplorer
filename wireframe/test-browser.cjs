@@ -147,6 +147,54 @@ async function run(){
     const fixture=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"ancest-test-"))
     const dated=structuredClone(two)
     dated.claims.find(c=>c.subject===dated.entities[1].id && c.predicate==="event.baptized").predicate="event.born"
+    // Ein gestütztes Geburtsdatum steuert nur die Illustration. Ohne
+    // Sterbedatum zählt heute, in der Zeitreise das gewählte Jahr.
+    const young=structuredClone(dated)
+    const child=young.entities[1]
+    child.label="Anna Beispiel"
+    const birth=young.claims.find(c=>c.subject===child.id && c.predicate==="event.born")
+    const date=young.claims.find(c=>c.subject===birth.value.target && c.predicate==="event.date")
+    const born=new Date().getFullYear()-7
+    birth.status=date.status="supported"
+    date.value.date={original:String(born),precision:"day",earliest:born+"-05-01",latest:born+"-05-01"}
+    await load(json(young))
+    await action("search")
+    await at("input[type=search]").fill(child.label)
+    await page.keyboard.press("Enter")
+    const picture=async selector=>Number(await at(selector+" .mock").getAttribute("data-sample"))
+    const girl=await picture(".bust")
+    assert.ok(girl>=30 && girl<=34)
+    assert.equal(await picture(".node.selected"),girl)
+    assert.ok(await page.evaluate(()=>people[state.id].birthYear==null && !people[state.id].chapters.length))
+    const ages=await page.evaluate(y=>{
+      const saved={...state}
+      state.tracking=true
+      const images=[0,10,11,17,18,39,40,59,60].map(age=>{
+        state.year=y+age
+        return photoFor(state.id).n
+      })
+      Object.assign(state,saved)
+      return images
+    },born)
+    const groups=[[30,34],[35,39],[10,14],[15,17],[18,19]]
+    assert.deepEqual(ages.map(n=>groups.findIndex(([lo,hi])=>lo<=n && n<=hi)),[0,0,1,1,2,2,3,3,4])
+    await action("portraits")
+    const choose=(key,value)=>at(`[data-portrait="${key}"]`).selectOption(value)
+    await choose("series","male")
+    const boy=await picture(".portrait-preview")
+    assert.ok(boy>=20 && boy<=24)
+    assert.equal(await picture(".node.selected"),boy)
+    await choose("group","1")
+    const teen=await picture(".bust")
+    assert.ok(teen>=25 && teen<=29)
+    await choose("group","")
+    await choose("series","")
+    assert.equal(await picture(".bust"),girl)
+    await choose("series","male")
+    await load(json(young))
+    assert.equal(await page.evaluate(id=>photoFor(id).n,child.id),girl)
+    await action("settings")
+    await action("demo")
     const png=await at(".node .photo").screenshot()
     const portrait=path.join(fixture,"Kind-B-1884-1900.png")
     const snapshot=path.join(fixture,"snapshot.json")

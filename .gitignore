@@ -10,3 +10,6 @@ __pycache__/
 *.log
 .DS_Store
 Thumbs.db
+
+# Lokale Forschungsdaten und personenbezogene Test-Snapshots
+wireframe/private/

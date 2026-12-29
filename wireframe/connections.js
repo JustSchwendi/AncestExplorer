@@ -1,18 +1,34 @@
 // Die Vorschau gehört nur zur dargestellten Grafik. Sie ändert weder Fokus
 // noch Verlauf. Im Produkt: Darstellungs-IDs für die Geometrie, Entity-IDs
 // für die Auswahl. Keinen Verwandtschaftsgrad aus der Pfadlänge ableiten.
-function visiblePath(edges,start,end) {
-  const paths=new Map([[start,[]]])
-  for(const [point,path] of paths) {
-    if(point===end) return path
-    for(const edge of edges) {
-      const {from,to}=edge.dataset
-      if(from!==point && to!==point) continue
-      const next=from===point ? to : from
-      if(!paths.has(next)) paths.set(next,[...path,{edge,next,reverse:to===point}])
+function indexEdges(edges) {
+  const adjacency=new Map()
+  function add(from,next,edge,reverse) {
+    if(!adjacency.has(from)) adjacency.set(from,[])
+    adjacency.get(from).push({from,next,edge,reverse})
+  }
+  for(const edge of edges) {
+    const {from,to}=edge.dataset
+    add(from,to,edge,false)
+    add(to,from,edge,true)
+  }
+  return adjacency
+}
+function visiblePaths(adjacency,start,targets) {
+  const pending=new Set(targets)
+  const seen=new Map([[start,null]])
+  for(const point of seen.keys()) {
+    pending.delete(point)
+    if(!pending.size) break
+    for(const step of adjacency.get(point)||[]) {
+      if(!seen.has(step.next)) seen.set(step.next,step)
     }
   }
-  return []
+  return targets.map(target=>{
+    const path=[]
+    for(let step=seen.get(target);step;step=seen.get(step.from)) path.push(step)
+    return path.reverse()
+  })
 }
 
 function relationLabel(other) {
@@ -30,8 +46,8 @@ function relationLabel(other) {
   return people[other].job
 }
 
-// Die Demografik ist klein. Bei großen Graphen den Nachbarschaftsindex
-// einmal je Layout berechnen und in Cytoscape nur das Klassendelta setzen.
+// Eine Breitensuche je Vorschau. Der Baum verwirft den Index erst, wenn
+// beim Verschieben oder Zoomen andere SVG-Linien eingeblendet werden.
 function traceConnections(peopleIds=[],preview=null) {
   const view=$("#view")
   const nodes=[...view.querySelectorAll(".node")]
@@ -40,8 +56,9 @@ function traceConnections(peopleIds=[],preview=null) {
   const ids=new Set(peopleIds)
   const active=new Set()
   const [start,...targets]=peopleIds
-  for(const target of targets) {
-    for(const [step,{edge,next,reverse}] of visiblePath(edges,start,target).entries()) {
+  const adjacency=treeScene?(treeScene.adjacency??=indexEdges(edges)):indexEdges(edges)
+  for(const path of visiblePaths(adjacency,start,targets)) {
+    for(const [step,{edge,next,reverse}] of path.entries()) {
       ids.add(next)
       active.add(edge)
       edge.style.setProperty("--entry",reverse?"-1":"1")

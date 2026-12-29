@@ -70,8 +70,8 @@ function eventDialog(role) {
   const persons=[...new Set(facts.filter(c=>roles[c.predicate] && c.status!=="refuted").map(c=>c.subject))]
   show(entityName(id),facts.map(claimRow).join("")+persons.map(k=>personRow(k)).join(""))
 }
-function linkDialog(other) {
-  const links=people[state.id].links.filter(l=>l.id===other)
+function linkDialog(other,from=state.id) {
+  const links=people[from].links.filter(l=>l.id===other)
   if(links.length===1) return claimDialog(links[0].claim.id)
   show("Verbindungen",links.map(l=>claimRow(l.claim)).join(""))
 }
@@ -84,7 +84,7 @@ function researchDetails(panel,p) {
     <h2>Aussagen</h2>${p.direct.map(claimRow).join("")||empty("Keine Aussagen zugeordnet.")}`
   panel.innerHTML=`<div class="profile">${tool("closePanel","close","Personendetails schließen")}${tool("foldPanel","fold","Personenkarte nach rechts einklappen")}
     <div class="bust">${laurel()}${portrait(p.id)}</div><h1>${p.name}</h1><p>${p.life}</p>
-    <button class="photo-info" data-action="settings">${icon("info",14)} ${pictures.has(p.id)?"Eigenes Bild":photoFor(p.id).n!=null?"Beispielbild":"Bild hinzufügen"}</button></div>
+    <button class="photo-info" data-action="portraits">${icon("info",14)} ${pictures.has(p.id)?"Eigenes Bild":photoFor(p.id).n!=null?"Beispielbild":"Bild hinzufügen"}</button></div>
     <div class="tabs">${["Überblick","Familie","Belege"].map(t=>`<button data-tab="${t}" aria-pressed="${state.tab===t}">${t}${t==="Belege"?`<sup>${p.citations.length}</sup>`:""}</button>`).join("")}</div>
     <section class="content">${body}</section><footer><button class="primary" data-action="story">${icon("book")} Lebensgeschichte</button></footer>`
 }
@@ -142,8 +142,13 @@ function researchPlaces() {
   return directory(`<h2>Ortsangaben</h2>${rows.join("")||empty("Keine Ortsbelege für diese Auswahl.")}<p class="note">Lokale Ortsliste · Kein Kartenmaterial geladen</p>`)
 }
 
+function claimCaption(group) {
+  const {label,claim}=group[0]
+  return group.length===1?`${label}<small>${statusText[claim.status]}</small>`:`${group.length} Aussagen`
+}
 // Eine Linie pro direktem Gegenüber. Mehrere Aussagen bleiben einzeln abrufbar.
 function researchGraph(p,tree) {
+  if(tree && !state.list) return treeView()
   const groups=new Map()
   for(const link of p.links) {
     if(tree && !link.parent && link.claim.predicate!=="genealogy.partner_of") continue
@@ -152,34 +157,25 @@ function researchGraph(p,tree) {
   }
   const links=[...groups.values()]
   const eventLinks=tree?"":p.events.map(eventRow).join("")
-  if(state.list || links.length>6 || (!tree && (phone.matches || eventLinks))) {
+  if(state.list || links.length>6 || phone.matches || eventLinks) {
     return directory(personRow(p.id,"Fokus")+links.map(group=>group.map(l=>claimRow(l.claim)).join("")+personRow(group[0].id)).join("")+
       eventLinks+(!links.length && !eventLinks?empty("Keine passenden Verbindungen erfasst."):""))
   }
-  const top=links.filter(g=>g[0].up),bottom=links.filter(g=>!g[0].up)
-  if(tree && links.some(g=>!g[0].parent)) return directory(personRow(p.id,"Fokus")+links.map(g=>g.map(l=>claimRow(l.claim)).join("")+personRow(g[0].id)).join(""))
-  const cols=Math.max(top.length,bottom.length,1)
-  const w=tree?Math.max(phone.matches?345:650,cols*(phone.matches?176:280)):1040
-  const pitch=phone.matches?280:232
-  const y=tree?(top.length?pitch+88:88):280
-  const h=tree?y+92+(bottom.length?pitch:0):560
+  const w=1040,h=560,y=h/2
   let paths="",cards=nodeCard(p.id,w/2,y,true)
   links.forEach((g,i)=>{
-    const l=g[0], row=l.up?top:bottom, side=i%2?1:-1
-    const x=tree?w*(row.indexOf(g)+.5)/row.length:w/2+side*390
-    const cy=tree?y+(l.up?-pitch:pitch):y+(Math.floor(i/2)-(Math.floor((links.length+(i%2?0:1))/2)-1)/2)*185
-    const mid=(y+cy)/2
-    const path=tree?`M${w/2} ${y} V${y+(cy-y)*.4}H${x}V${cy}`:`M${w/2} ${y}L${x} ${cy}`
-    paths+=edge(p.id,l.id,path,g.some(r=>r.claim.status!=="verified"))
-    const caption=g.length===1?`${l.label}<small>${statusText[l.claim.status]}</small>`:`${g.length} Aussagen`
-    cards+=nodeCard(l.id,x,cy,false,cy>y)+`<button class="link-label" style="${at(tree?x:w/2+side*200,tree?y+(cy-y)*.62:mid)}" data-why="${l.id}">${caption}</button>`
+    const l=g[0], side=i%2?1:-1, x=w/2+side*390
+    const cy=y+(Math.floor(i/2)-(Math.floor((links.length+(i%2?0:1))/2)-1)/2)*185
+    paths+=edge(p.id,l.id,`M${w/2} ${y}L${x} ${cy}`,g.some(r=>r.claim.status!=="verified"))
+    cards+=nodeCard(l.id,x,cy,false,cy>y)+`<button class="link-label" style="${at(w/2+side*200,(y+cy)/2)}" data-why="${l.id}">${claimCaption(g)}</button>`
   })
   return canvas(w,h,`<svg class="edges" width="100%" height="100%">${paths}</svg>${cards}`)
 }
 function renderResearch() {
   const p=people[state.id],view=state.view
   const hint=({fan:"Nur geprüfte Elternrollen · Bei mehr als zwei Eltern bleibt der Zweig offen.",
-    net:"Direkte Verbindungen und Ereignisrollen",tree:"Direkte Eltern-, Kind- und Partnerangaben"})[view]
+    net:"Direkte Verbindungen und Ereignisrollen",tree:state.list?"Direkte Eltern-, Kind- und Partnerangaben":
+      '<span id="tree-count"></span> · Gestrichelt = mindestens eine ungeprüfte oder offene Aussage'})[view]
   $("#toolbar").innerHTML=`<div class="title">${stack.length?tool("back","back","Zurück"):""}
     <button data-action="search">${p?.name||"Keine Personen"}${icon("down",18)}</button></div>
     ${p && view==="pin"?'<div class="options"></div>':p?`<div class="options">${view==="fan" && !state.list && research.hasBirthPlaces?fanTools():""}<div class="control segmented">

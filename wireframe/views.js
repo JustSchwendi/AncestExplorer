@@ -30,12 +30,12 @@ function familyMembers() {
   return [...(state.parents ? f.parents.flatMap(parentsOf) : []), ...f.parents, ...(state.children ? f.children : [])]
 }
 function at(x,y) {return `left:${x}px;top:${y}px`}
-function nodeCard(id,x,y,large=false,lowerRow=false,side="right") {
+function nodeCard(id,x,y,large=false,lowerRow=false) {
   const p = people[id]
-  const add=state.view==="tree" && !research && guideActive ? `<div class="tree-add ${side==="left"?"out-left":"out-right"}" style="${at(x,y)}" aria-label="Person zu ${html(p.name)} hinzufügen"><button data-add-person="${html(id)}" data-relation="parent" title="Elternteil hinzufügen" aria-label="Elternteil von ${html(p.name)} hinzufügen">+</button><button data-add-person="${html(id)}" data-relation="relative" title="Verwandte hinzufügen" aria-label="Verwandte zu ${html(p.name)} hinzufügen">+</button><button data-add-person="${html(id)}" data-relation="child" title="Kind hinzufügen" aria-label="Kind von ${html(p.name)} hinzufügen">+</button></div>` : ""
+  const showPhoto=state.view!=="tree" || treeOptions.photos
   return `<button data-person="${id}" aria-pressed="${state.id===id}" class="node ${lowerRow?"bottom-node":""} ${large?"large":""} ${state.id===id?"selected":""}" style="${at(x,y)}">
-    <span class="likeness">${portrait(id)}<span class="age" hidden></span></span>
-    <span><b>${research?p.name:p.name.replace(" ","<br>")}</b><small>${years(p)}</small></span></button>${add}`
+    <span class="likeness">${showPhoto?portrait(id):""}<span class="age" hidden></span></span>
+    <span><b>${research?p.name:p.name.replace(" ","<br>")}</b><small>${years(p)}</small></span></button>`
 }
 function canvas(w,h,html) {
   return `<div class="diagram" style="width:${w}px;height:${h}px">${html}</div>`
@@ -50,50 +50,8 @@ function edge(from,to,path,social=false) {
   return `${base}<path data-from="${from}" data-to="${to}" ${style} d="${path}"/>`
 }
 function treeView() {
-  const f = families[state.family]
-  const showParents = state.parents && f.parents.some(id=>parentsOf(id).length)
-  const showChildren = state.children && f.children.length
-  const narrow = phone.matches
-  const center = narrow ? 220 : 506
-  const offset = narrow ? 112 : 254
-  const middle = showParents ? (narrow ? 275 : 258) : 84
-  const bottom = middle + (narrow ? 216 : 194)
-  const height = showChildren ? bottom+74 : middle+86
-  let cards="", paths=""
-  function couple(ids,x,y,gap,large=false) {
-    if(ids.length===1) { cards += nodeCard(ids[0],x,y,large); return }
-    cards += nodeCard(ids[0],x-gap,y,large,false,"left") + nodeCard(ids[1],x+gap,y,large,false,"right")
-    const join = "pair-"+ids[0]
-    paths += edge(ids[0],join,`M${x-gap} ${y}H${x}`)
-    paths += edge(join,ids[1],`M${x} ${y}H${x+gap}`)
-    const wedding = Object.values(families).find(family=>family.parents===ids)?.wedding
-    if(wedding) cards += `<button class="union ${large?"major":""}" style="${at(x,y)}" data-wedding="${ids[0]}" data-wedding-with="${ids[1]}" title="Heirat · ${wedding}">${icon("rings",large?23:19)}${large?year(wedding):""}</button>`
-    else cards += `<span class="union" style="${at(x,y)}" aria-label="Familienverbindung">·</span>`
-  }
-  couple(f.parents, center, middle, offset, true)
-  if (showParents) f.parents.forEach((id,i)=>{
-    const x = f.parents.length===1 ? center : center + (i===0 ? -offset : offset)
-    if(!parentsOf(id).length) return
-    couple(parentsOf(id),x,63,narrow ? 58 : 128)
-    paths += edge("pair-"+parentsOf(id)[0],id,`M${x} 63V${middle}`)
-    const key = familyKey(parentFamily(id))
-    if (parentsOf(id).some(k=>parentsOf(k).length))
-      cards += `<button data-family="${key}" class="expand" style="${at(x,22)}" title="Vorfahren von ${people[id].name} anzeigen">${icon("plus",16)}</button>`
-  })
-  if(showChildren) {
-    const gap = Math.min(narrow?148:302, (narrow?330:770)/Math.max(1,f.children.length-1))
-    paths += edge("pair-"+f.parents[0],"siblings",`M${center} ${middle}V${middle+100}`)
-    f.children.forEach((id,i)=>{
-      const x = center+(i-(f.children.length-1)/2)*gap
-      const d = Math.sign(x-center)
-      paths += edge("siblings",id,d ? `M${center} ${middle+100}H${x-d*12}q${d*12} 0 ${d*12} 12V${bottom}` : `M${center} ${middle+100}V${bottom}`)
-      cards += nodeCard(id,x,bottom,false,true)
-    })
-    if(f.children.length>1) cards += `<button class="collapse" style="${at(center,middle+100)}" data-toggle="children" aria-expanded="true" title="Kinder ausblenden">${icon("minus",15)}</button>`
-  } else if (f.children.length) {
-    cards += `<button class="restore-children" style="${at(center,middle+(narrow?106:86))}" data-toggle="children" aria-expanded="false">${icon("plus",15)} ${f.children.length} ${f.children.length===1?"Kind":"Kinder"}</button>`
-  }
-  return canvas(center*2,height+(!showChildren && f.children.length?55:0),`<svg class="edges" aria-hidden="true" width="100%" height="100%">${paths}</svg>${cards}`)
+  treeScene=prepareTree()
+  return '<svg class="edges tree-lines" aria-hidden="true"><g></g></svg><div class="diagram family-tree"></div>'
 }
 
 function relationships(id) {
@@ -103,12 +61,14 @@ function relationships(id) {
   add(parentsOf(id),"Elternteil")
   for(const f of ownFamilies(id)) {
     const partner=f.parents.find(k=>k!==id)
-    if(partner) add([partner],f.wedding?"Ehe":f.relationship==="affair"?"Affäre":"Partnerschaft")
+    if(partner && f.partnerLinked!==false) add([partner],f.wedding?"Ehe":f.relationship==="affair"?"Affäre":"Partnerschaft")
   }
   add(childrenOf(id),"Kind")
-  const siblings=parentFamily(id)?.children.filter(k=>k!==id)||[]
+  const ownParents=parentsOf(id)
+  const relatives=[...new Set(ownParents.flatMap(childrenOf))].filter(k=>k!==id)
+  const siblings=relatives.filter(k=>parentsOf(k).length===ownParents.length && ownParents.every(parent=>parentsOf(k).includes(parent)))
   add(siblings,"Geschwister")
-  add([...new Set(parentsOf(id).flatMap(childrenOf))].filter(k=>k!==id && !siblings.includes(k)),"Halbgeschwister")
+  add(relatives.filter(k=>!siblings.includes(k)),"Halbgeschwister")
   if(baptisms[id]) add([baptisms[id].godparent],"Patin",true)
   add(godchildren(id),"Patenkind",true)
   return links

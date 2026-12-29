@@ -5,13 +5,13 @@ const phone = matchMedia("(max-width: 620px)")
 const initialState = () => ({
   paths:true, split:false, origin:null,
   id:"josef", family:"dragovits", view:"tree", tab:"Überblick", panel:!compact.matches,
-  parents:true, children:true, list:false, zoom:1, x:0, y:0, year:1887, tracking:false,
+  parents:true, children:true, list:false, zoom:1, x:0, y:0, treeAnchor:null, year:1887, tracking:false,
   chapter:null, annual:false, radar:true, panelCollapsed:false,
   ...(research?{id:research.first,family:null,paths:true,year:research.min,panel:!!research.first && !compact.matches}:{})
 })
 const state = initialState()
 const stack = []
-const familyKey = f => Object.keys(families).find(key=>families[key]===f)
+const familyKey = f => familyIndex.keys.get(f)
 const firstYear=()=>research?research.min:1800
 const lastYear=()=>research?research.max:1980
 function percent(y) {
@@ -25,6 +25,7 @@ function tool(action, symbol, label, content="") {
 function render() {
   previewTime=null
   const previous=nodePositions()
+  resetTree()
   disposeGeoMap()
   const focused=document.activeElement
   const restore=focused?.matches("button:focus-visible") && !modal.open
@@ -38,18 +39,27 @@ function render() {
   $("#view").dataset.period=(state.view==="pin"?!geo.ignoreTimeline:geo.time!=="all" && state.tracking)?String(state.year):"all"
   if(research) renderResearch()
   else renderDemo()
+  if(state.view==="tree" && state.id) {
+    const modes=$("#toolbar .segmented"),group=document.createElement("div")
+    group.className="tree-views"
+    modes.before(group)
+    group.append(modes)
+    group.insertAdjacentHTML("beforeend",treeSwitches())
+  }
+  document.body.classList.toggle("no-tree-photos",state.view==="tree" && !treeOptions.photos)
   if(state.id && (state.view==="pin" || state.view==="fan"))
     $("#toolbar .options").insertAdjacentHTML("afterbegin",placeTool())
-  $("#controls").innerHTML = $(".diagram") ? `<div class="control zoom">${tool("less","minus","Verkleinern")}<button data-action="fit" title="Ansicht einpassen" id="scale"></button>${tool("more","plus","Vergrößern")}</div>
-    <div class="control">${tool("fit","fit","Ansicht einpassen")}</div>`:""
-  if(state.id && (!state.panel || fanSplit())) $("#toolbar").insertAdjacentHTML("beforeend",`<div class="focus-row"><button class="control focus" data-action="openPanel" aria-label="Personenkarte für ${html(people[state.id].name)} öffnen">${portrait(state.id)}<span>${html(people[state.id].name)}</span>${icon("right",20)}</button></div>`)
+  $("#controls").innerHTML = $(".diagram") ? `<div class="control zoom">${tool("less","minus","Verkleinern")}<button data-action="fit" title="${treeScene?"Zum Startausschnitt (0)":"Ansicht einpassen"}" id="scale"></button>${tool("more","plus","Vergrößern")}</div>
+    <div class="control">${treeScene?tool("fitTree","fit","Alle vorbereiteten Generationen einpassen"):tool("fit","fit","Ansicht einpassen")}</div>${treeScene?treeControls():""}`:""
+  if(treeScene?.truncated) $("#toolbar").insertAdjacentHTML("beforeend",'<small>Sehr viele Elternpfade · Einen Teilzweig über die Person öffnen.</small>')
+  if(state.id && (!state.panel || fanSplit()) && !(treeScene && guideActive)) $("#toolbar").insertAdjacentHTML("beforeend",`<div class="focus-row"><button class="control focus" data-action="openPanel" aria-label="Personenkarte für ${html(people[state.id].name)} öffnen">${portrait(state.id)}<span>${html(people[state.id].name)}</span>${icon("right",20)}</button></div>`)
   if(!research && state.panel && !fanSplit()) $("#controls").innerHTML+=`<button class="control import-link" data-action="settings">${icon("file",16)} Eigene Daten laden</button>`
   $("#time").innerHTML = timeline()
   details()
   if(state.view==="pin" && !research && !state.list) mountGeoMap()
   updateTime()
   positionDiagram()
-  moveNodes(previous)
+  if(!guideActive && !treeScene?.curved) moveNodes(previous)
   if(state.view==="fan" && !state.list) {
     if(state.origin && !originPeople(state.origin).length) state.origin=null
     highlightOrigin()
@@ -70,19 +80,19 @@ function renderDemo() {
     <div class="options">
     ${state.view==="fan" && !state.list ? fanTools() : ""}
     ${tree && !research?(guideActive?`<button data-action="editorCancel" class="control">Geführte Eingabe beenden</button>`:`<button data-action="newPerson" class="control">${icon("plus",18)} Person hinzufügen</button>`):""}
-    ${tree?`<button data-action="generations" class="control">${icon("layers",18)}${count} Generation${count>1?"en":""}${icon("down",15)}</button>`:""}
+    ${tree?`<button data-action="generations" class="control">${icon("layers",18)}<span id="tree-count">${count} Generation${count>1?"en":""}</span>${icon("down",15)}</button>`:""}
     <div class="control segmented">
     <button data-action="graph" aria-pressed="${!state.list}" title="${views[state.view][0]}">${icon(state.view,19)}</button>
     ${state.view!=="pin"?`<button data-action="list" aria-pressed="${state.list}" title="Als Liste anzeigen">${icon("list",19)}</button>`:""}${state.view==="pin"?`<button data-action="toggleRadar" aria-pressed="${state.radar && !state.list}" title="Wer war wo? ein- oder ausblenden" aria-label="Wer war wo? ein- oder ausblenden">${icon("radar",19)}</button>`:""}</div>
     </div>`
   const listIds = {
-    tree:familyMembers(), lines:[state.id,...familyMembers()],
-    net:[state.id,...relationships(state.id).map(r=>r.id)],
-    fan:ancestors(state.id,geo.fanDepth)
+    tree:()=>prepareTree().rows.flat().map(n=>n.id), lines:()=>[state.id,...familyMembers()],
+    net:()=>[state.id,...relationships(state.id).map(r=>r.id)],
+    fan:()=>ancestors(state.id,geo.fanDepth)
   }
   $("#view").innerHTML = state.view==="pin"?locationView():state.list ?
-    personList(listIds[state.view]) : views[state.view][1]()
-  if(tree && !familyMembers().includes(state.id)) {
+    personList(listIds[state.view]()) : views[state.view][1]()
+  if(tree && !guideActive && !familyMembers().includes(state.id)) {
     $("#toolbar").insertAdjacentHTML("beforeend",'<button class="hint" data-action="reveal">Fokus ausgeblendet · '+people[state.id].name+' einblenden</button>')
   }
 }
@@ -123,19 +133,19 @@ function change(patch, fit=true) {
   if(patch.view==="pin" && state.view!=="pin") geo.ignoreTimeline=true
   stack.push({...state})
   if(patch.id && patch.id!==state.id) Object.assign(state,{origin:null,chapter:null})
-  if(fit) Object.assign(state,{x:0,y:0,zoom:1})
+  if(fit) Object.assign(state,{x:0,y:0,zoom:1,treeAnchor:null})
   Object.assign(state,patch)
   render()
 }
-function selectPerson(id) {
-  const patch={id, panel:true, tab:"Überblick"}
+function selectPerson(id,branch=false) {
+  const patch={id,panel:branch?state.panel && !compact.matches:true,tab:"Überblick"}
   if(research) {
     if(!people[id].chapters.length) Object.assign(patch,{tracking:false,annual:false,year:research.min})
     return change(patch)
   }
-  const outside=!familyMembers().includes(id)
+  const outside=branch || !familyMembers().includes(id)
   if(outside) {
-    const f=ownFamily(id)||parentFamily(id)
+    const f=(branch && ownFamilies(id).find(f=>f.children.length))||ownFamily(id)||parentFamily(id)
     if(f) Object.assign(patch,{family:familyKey(f),parents:true,children:true})
     else if(state.view==="tree") Object.assign(patch,{view:"net",list:false})
   }
@@ -167,12 +177,14 @@ function setView(view) {
 const actions={
   home:()=>change(initialState()),
   settings:()=>projectMenu(),loadFile:()=>$("#snapshot").click(),loadFolder:()=>$("#folder").click(),
-  loadPicture:()=>$("#picture").click(),demo:()=>activate(null),toggleMock:toggleMock,readStory,
+  portraits:()=>{projectMenu();$('[data-action="toggleMock"]').scrollIntoView({block:"center"})},
+  loadPicture:()=>$("#picture").click(),demo:()=>activate(null),zoomSample,toggleMock:toggleMock,readStory,
+  toggleGlobe:()=>toggleTreeOption("globe"),toggleTreePhotos:()=>toggleTreeOption("photos"),
   paths:()=>change({paths:!state.paths,origin:null}),
   split:()=>change({split:!state.split,origin:state.paths?state.origin:null}),
   clearOrigin:()=>pinOrigin(null),
   search,sources,story, generations, families:familiesMenu,
-  newPerson:editorStart, editPerson:()=>editorForm("edit",state.id), editorExpert:()=>editorForm("expert"), editorBeginGuide, editorContinue, editorSave, editorGuide, editorCancel,
+  newPerson:editorStart, editPerson:()=>editorForm("edit",state.id), editorExpert:()=>editorForm("expert"), editorBeginGuide, editorContinue, editorSave, editorGuide, editorCancel, editorOpenRelations, editorApplyRelation,
   reveal:()=>change({parents:true,children:true}),
   close:()=>modal.close(),
   back:()=>{if(stack.length){const previous=stack.pop();if(previous.view==="pin" && state.view!=="pin") geo.ignoreTimeline=true;Object.assign(state,previous);render()}},
@@ -181,7 +193,13 @@ const actions={
   toggleRadar:()=>{state.radar=!state.radar;state.list=false;render()},
   openPanel:()=>{if(fanSplit()) change({split:false,panel:true});else {state.panel=true;state.panelCollapsed=false;render()}},
   list:()=>change({list:true}), graph:()=>change({list:false}),
-  less:()=>zoom(-.15), more:()=>zoom(.15),fit:()=>{Object.assign(state,{zoom:1,x:0,y:0});positionDiagram(true)},
+  less:()=>zoom(-.15),more:()=>zoom(.15),
+  fitTree:()=>fitTreeLevel(treeScene.bounds.length-1),
+  fit:()=>{
+    if(treeScene) return fitTreeLevel(0,true)
+    Object.assign(state,{zoom:1,x:0,y:0})
+    positionDiagram(true)
+  },
   placeMenu,applyPlaces,resetOffsets,resetTime,play,chapters:chapterMenu,speed:changeSpeed,startStory,annual:()=>startStory(true),
   previous:()=>jumpTo(displayedIndex()-1),next:()=>jumpTo(displayedIndex()+1),
   chapterSource:()=>research?eventDialog(displayedChapter().key):evidence(displayedChapter().id,displayedChapter().index)
@@ -200,6 +218,8 @@ document.addEventListener("click",event=>{
   if(d.action==="play" || d.action==="speed") return actions[d.action]()
   if(timer) pause()
   if(d.addPerson) return editorGuide(d.addPerson,d.relation)
+  if(d.removePerson) return editorRelations(d.removePerson,d.relation)
+  if(d.relationEdit) return editorRelationChoice(d.relationEdit,d.other,d.family,d.operation)
   if(d.action) return actions[d.action]()
   if(d.claim) return claimDialog(d.claim)
   if(d.citation) return citationDialog(d.citation)
@@ -217,10 +237,15 @@ document.addEventListener("click",event=>{
     return evidence(d.event.slice(0,split), Number(d.event.slice(split+1)))
   }
   if(d.wedding) return evidence(d.wedding,eventsFor(d.wedding).findIndex(e=>e.with===d.weddingWith))
-  if(d.why) return research?linkDialog(d.why):explain(d.why)
+  if(d.level!==undefined) return fitTreeLevel(Number(d.level))
+  if(d.branch) return selectPerson(d.branch,true)
+  if(d.why) return research?linkDialog(d.why,d.whyFrom):explain(d.why)
   if(d.place) return placeDetails(d.place)
   if(d.treePerson) return openTreePerson(d.treePerson)
   modal.close()
+  if(d.person && guideActive && !research && treeScene && btn.matches(".node")) {
+    return change({id:d.person,panel:!compact.matches && state.panel,tab:"Überblick"},false)
+  }
   if(d.person) selectPerson(d.person)
   if(d.tree) change({view:"tree",family:familyKey(parentFamily(d.tree)),id:d.tree,children:true,list:false,tab:"Überblick"})
   if(d.tab) {
@@ -244,10 +269,15 @@ document.addEventListener("keydown",event=>{
 })
 
 // Beim Ziehen direkt folgen. Nur Zoomschritte und Einpassen interpolieren.
-function zoom(delta) {state.zoom=Math.min(2.5,Math.max(.5,state.zoom+delta));positionDiagram(true)}
+function zoom(delta) {
+  if(treeScene) return moveTree(delta>0?1.25:.8)
+  state.zoom=Math.min(2.5,Math.max(.5,state.zoom+delta))
+  positionDiagram(true)
+}
 function positionDiagram(animate=false) {
   const el=$(".diagram"), view=$(".fan-stage") || $("#view")
   if(!el) return
+  if(treeScene) return drawTree(el)
   const padding=phone.matches?16:48
   const factor=Math.min((view.clientWidth-padding)/el.offsetWidth,(view.clientHeight-12)/el.offsetHeight,1.35)
   const scale=Math.max(state.view==="fan" ? .2 : .31, factor)*state.zoom
@@ -259,8 +289,11 @@ function positionDiagram(animate=false) {
   $('[data-action="more"]').disabled=state.zoom>=2.5
 }
 let drag
+const resetTree=bindTreeGestures()
+bindGenerationWheel()
+bindTreeTools()
 $("#view").addEventListener("pointerdown",e=>{
-  if(!$(".diagram")||e.target.closest("button,.geo-panel,[data-person]")||e.button!==0) return
+  if(treeScene||!$(".diagram")||e.target.closest("button,.geo-panel,[data-person]")||e.button!==0) return
   if(fanSplit() && e.pointerType==="touch" && state.zoom===1 && innerWidth<=900) return
   if(timer) pause()
   drag={x:e.clientX-state.x,y:e.clientY-state.y}
@@ -278,7 +311,7 @@ bindConnections()
 bindTimeline()
 bindProject()
 compact.onchange=()=>{state.panel=!compact.matches;render()}
-phone.onchange=()=>{Object.assign(state,{x:0,y:0,zoom:1});render()}
+phone.onchange=()=>{Object.assign(state,{x:0,y:0,zoom:1,treeAnchor:null});render()}
 // Direkteinstieg für die Designbesprechung, ohne den regulären Start zu ändern.
 if(location.hash==="#ahnenkarte") Object.assign(state,{view:"fan",split:true})
 render()

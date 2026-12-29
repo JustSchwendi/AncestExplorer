@@ -2,6 +2,20 @@
 
 [**index.html öffnen**](index.html) oder im Explorer doppelklicken. Kein Server und keine Installation erforderlich. Für die Beispielporträts den relativen Pfad `../Images/Vintage-Samples.png` beibehalten.
 
+## Im Stammbaum zoomen
+
+Unter **Demo → 8 Generationen ausprobieren** öffnet sich ein fiktiver Stammbaum mit 45 Personen. Über **Forschung → Zurück zur Demo** kommst du zur bearbeitbaren Familie Dragovits mit vier Generationen zurück. Der Wechsel ersetzt den aktuellen Ausschnitt und die Sitzungsbilder.
+
+- Mit zwei Fingern, Mausrad oder Trackpad hinein- und herauszoomen. Den Baum mit einem Finger, gedrückter Maustaste oder den Pfeiltasten verschieben.
+- **Globus** rechts neben Baum und Liste schaltet die Wölbung ab vier eingeblendeten Generationen ein oder aus. Beim Verschieben laufen die Karten und Linien über die gewölbte Fläche. Beim Umschalten bleiben Ausschnitt, Zoom und Generationenzahl erhalten.
+- **Bildsymbol** neben dem Globus blendet Fotos in der Stammbaumansicht und der Liste aus oder ein. Zuordnungen bleiben erhalten. Beide Schalter sind beim Start eingeschaltet und gelten für die Sitzung. Die Einstellung für Beispielbilder im Demo-Menü gilt unabhängig davon.
+- **Zahlenrad** neben den Zoomtasten seitlich wischen, mit der Maus ziehen oder eine Zahl antippen. Nach links wischen blendet weitere Generationen ein, nach rechts wischen führt zurück. Auch das Mausrad und bei Tastaturfokus die Pfeiltasten sowie Pos1 und Ende funktionieren. Das Rad folgt dem Zoom und bietet ab drei Generationen jede verfügbare Zwischenstufe an. Die Reihe der Fokusperson zählt mit.
+- Ein **grüner Hinweis** wie „1 Kind“ an einer Karte zeigt, dass mindestens ein erfasstes Kind im aktuellen Zweig fehlt. Die Zahl zählt alle erfassten Kinder der Person. Antippen öffnet ihren Zweig, der Zurück-Pfeil führt wieder zum vorherigen Ausschnitt. Bei sehr kleinen Punkten zum Lesen hineinzoomen.
+- **+** und **−** zoomen schrittweise. **0** oder die Prozentanzeige setzt den Ausschnitt zurück. Die Taste mit den vier Ecken zeigt alle vorbereiteten Generationen. Beim Herauszoomen werden die Karten zu Namen und schließlich zu Punkten.
+- Die Forschungsansicht zeigt auch offene Elternangaben. Gestrichelte Linien kennzeichnen Verbindungen mit mindestens einer noch nicht geprüften Aussage. Auf eine Beziehungsbeschriftung klicken, um die zugehörigen Aussagen zu prüfen. Das gilt auch zwischen entfernten Vorfahren. Die Regeln des Ahnenfächers bleiben separat.
+
+Der Browser indiziert beim Laden Eltern, Kinder und Partnerschaften und aktualisiert den Demo-Index nach Änderungen. In der Forschung berechnet `tree.js` die direkten Vorfahren und Nachkommen. Reicht ein Seitenzweig weiter, ergänzt der Baum den Verbindungsweg bis zur zusätzlichen Generation. Die Zahl der Reihen folgt den Daten. Für sehr verzweigte Bäume ist die Erweiterung über die Kernfamilie hinaus auf 2.048 Positionen begrenzt. Die Ansicht zeichnet nur Karten und Linien im Ausschnitt mit einem kleinen Rand. Beim Zoomen erfolgen keine Serverabfragen. Ein lokaler Snapshot wird beim Öffnen vollständig eingelesen.
+
 ## Eigene Daten in einer Sitzung öffnen
 
 1. **Demo** neben dem Logo oder **Eigene Daten laden** öffnet die Einstellungen. Die Demo zeigt die fiktive Familie Dragovits.
@@ -12,21 +26,23 @@
 ### Lokale Daten
 
 - **Projektordner auswählen** liest `snapshot.json` und Bilder auf oberster Ebene. Nur einen vorbereiteten Ordner wählen. [Ordnerauswahl](https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/webkitdirectory) umfasst auch Unterordner. Automatisches Lesen per [Doppelklick](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy#file_origins) ist unzuverlässig. Dateiauswahl bleibt verfügbar.
-- Bilder als `Vorname-Nachname-Geburtsjahr-Aufnahmejahr.jpg`, PNG oder WebP. Eindeutiges `label` mit Bindestrichen statt Leerzeichen, geprüftes Geburtsjahr und genau ein Treffer nötig. Sonst manuell zuordnen. Eigene Bilder gehen vor. Beispielbilder sind abschaltbar, bei unbekanntem Alter bleibt eine Silhouette.
+- Bilder als `Vorname-Nachname-Geburtsjahr-Aufnahmejahr.jpg`, PNG oder WebP. Eindeutiges `label` mit Bindestrichen statt Leerzeichen, geprüftes Geburtsjahr und genau ein Treffer nötig. Sonst manuell zuordnen. Eigene Bilder gehen vor.
+- In der Forschung öffnet **Beispielbild** unter dem Porträt die Einstellungen. Bildreihe und Altersgruppe lassen sich für die ausgewählte Person bis zum nächsten Projektwechsel oder Neuladen anpassen. Unter **Daten & Einstellungen** lassen sich die Illustrationen auch ganz ausschalten.
+- Für die Altersgruppe zählen eindeutige geprüfte oder gestützte Geburts- und Sterbeangaben. Maßgeblich ist das heutige Datum oder der Zeitpunkt der Zeitreise, höchstens das Sterbedatum. Bei unbekanntem Alter wird die Reihe für junge Erwachsene verwendet. Für die Bildreihe haben eindeutige geprüfte oder gestützte Angaben über `person.sex` oder `person.gender` Vorrang. Sonst nutzt die Oberfläche eine lokale Vornamensliste und bei unbekannten Namen eine feste Auswahl anhand der ID. Die Bildauswahl erzeugt keine Forschungsaussage und ändert weder Lebensdaten noch Zeitreise.
 - Nur privater Arbeitsspeicher. Keine externen Abrufe oder Zusammenführung. Eingaben im Demo-Bestand können lokal im Browser gespeichert werden. Vorlesen benötigt eine [lokale deutsche Stimme](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService). Kein LLM.
 
 ### Stand mit dem synthetischen Beispiel
 
 | Ansicht | Stand und Grenzen |
 | --- | --- |
-| Stammbaum und Netzwerk | Elternteil B → Kind A, ungeprüft. Direkte Umgebung, komplexe Gruppen als Liste. Mehrgenerationenlayout offen. |
+| Stammbaum und Netzwerk | Elternteil B → Kind A, ungeprüft. Im Stammbaum sind weitere Generationen je nach Forschungsstand verfügbar. Im Netzwerk direkte Umgebung, komplexe Gruppen als Liste. |
 | Person und Quellen | Alias, Aussage, Originalstatus, Begründung, Fundstelle und Lesung. Belegrolle unbestimmt. Keine Scanansicht. |
 | Lebenslinien und Geschichte | Keine Ereignisse. `28.?.1888` bleibt Originalangabe. Player nur für geprüfte Rollen mit eindeutiger geprüfter Jahreszuordnung. |
 | Karte und Fächer | Ortsliste leer, Elternpositionen offen. Fächer nur für geprüfte Elternrollen. Ortspfade benötigen eine eindeutige geprüfte Geburt mit geprüftem Ort. Kartengrafik nur in der Demo. |
 
 **Code** · `project.js` lädt, `snapshot.js` prüft, `projection.js` indiziert, `research.js` zeigt an. `event.died` ist eine lokale Konvention. Schemaänderungen mit `node wireframe/bundle-schema.cjs` übernehmen und Prüfer anpassen.
 
-**Tests** · `node wireframe/test-map.cjs` prüft die Kartensteuerung mit einem MapLibre-Testdouble. `node wireframe/test-snapshot.cjs` prüft die Projektionen und 27 Negativfälle; `python spezifikation/test_schema_02.py` prüft das Schema. `node wireframe/test-browser.cjs` benötigt Playwright und Chrome und prüft beide Modi. Nur synthetische Daten.
+**Tests** · `node wireframe/test-map.cjs` prüft die Kartensteuerung mit einem MapLibre-Testdouble. `node wireframe/test-snapshot.cjs` prüft die Projektionen und 27 Negativfälle. `python spezifikation/test_schema_02.py` prüft das Schema. `node wireframe/test-browser.cjs` prüft beide Modi. `node wireframe/test-tree.cjs` prüft Zoom, Touch, den sichtbaren Ausschnitt und einen Bestand mit 500 Personen und 5.000 Aussagen. Die Browsertests benötigen Playwright und Chrome. Nur synthetische Daten.
 
 ## Demo erkunden
 
@@ -74,6 +90,9 @@ Ortsnamen und den Kopf der geteilten Karte ziehen. Zurücksetzen im Ortsfilter. 
 | [index.html](index.html) | Statische Bereiche und Reihenfolge der klassischen Skripte für den Aufruf per Doppelklick |
 | [data.js](data.js) | Personen, Bildnummern, Familien, Taufen, Orte und Ereignisse. Eine ID wird in allen Ansichten wiederverwendet. |
 | [views.js](views.js) | Register `views`, Karten für Personen, Listen, Stammbaum, Netzwerk, Lebenslinien und Karte. `mapBackground()` liefert die Kartengrundlage für beide Kartenansichten. |
+| [tree.js](tree.js) und [tree.css](tree.css) | Reihen und Linien des Stammbaums, Ausschnitt, Zoomstufen, Touch-Gesten und kompakte Karten für Demo und Forschungsdaten |
+| [globe.js](globe.js) | Perspektivische Wölbung der sichtbaren Karten und Verbindungslinien |
+| [portraits.js](portraits.js) | Auswahl der Beispielbilder nach Bildreihe, Altersgruppe und Zeitpunkt der Zeitreise |
 | [fan.js](fan.js) und [fan.css](fan.css) | `fanData()` gruppiert die Fächerpositionen nach Geburtsort. `labelPositions()` verteilt bis zu fünf Ortsnamen, `branchPath()` zeichnet die Kurven. Die Orts-ID koppelt Fächer und Karte. Ab sechs Orten greift die kompakte Auswahl. |
 | [app.js](app.js) | Gemeinsamer Zustand `state`, Auswahl über `selectPerson()`, Verlauf über `change()`, Detailbereich und Zoom. Klicks laufen über `data-*` am jeweiligen Button. |
 | [connections.js](connections.js) | Vorschau der sichtbaren Verbindung, Hervorhebung von Knoten und Linien, Übergang zwischen zwei Anordnungen. |
@@ -89,10 +108,12 @@ Um eine zweite Karteikarte auszuprobieren, ändere `nodeCard()` in `views.js` un
 
 ## Personen hinzufügen und bearbeiten
 
-Im Stammbaum **Person hinzufügen** und dann **Geführter Modus** wählen. Nur während dieses Modus erscheinen die Pluszeichen. Anschließend eine vorhandene Person ansteuern: Das Plus darüber ergänzt einen Elternteil, das Plus darunter ein Kind und das seitliche Plus eine Partnerperson oder Geschwister. Die Person antippen oder per Tastatur fokussieren macht die Schaltflächen ebenfalls sichtbar. Danach Beziehung bestätigen und die Person eingeben oder einen vorhandenen Eintrag auswählen.
+Im Stammbaum **Person hinzufügen** und dann **Geführter Modus** wählen. Eine Person antippen oder anklicken. Die sechs Tasten bleiben an der ausgewählten Karte sichtbar. Auf kleinen Bildschirmen bleibt das Personenblatt dabei geschlossen. Mit der Maus lässt sich vorübergehend eine andere Karte ansteuern. Die Wege zwischen Karte und Tasten gehören zum aktiven Bereich. Das Plus darüber ergänzt einen Elternteil, das Plus darunter ein Kind und das seitliche Plus eine Partnerperson oder Geschwister. Danach Beziehung bestätigen und die Person eingeben oder einen vorhandenen Eintrag auswählen.
 
 Der Expertenmodus zeigt die verfügbaren Personenfelder zusammen und filtert die Vorschläge für die Bezugsperson nach dem eingegebenen Namen. Über **Person bearbeiten** im Personenbereich lassen sich Angaben ändern. Nur der Name ist erforderlich. Unbekannte Daten bleiben leer. Die Ortsauswahl enthält derzeit die bestehenden Demo-Orte. Personen und Familienverbindungen werden lokal im Browser für den Demo-Bestand gespeichert; ein Browserwechsel oder das Löschen der Browserdaten entfernt diesen Stand. Der Import von Forschungs-Snapshots ist weiterhin nur lesend.
 
 Das vereinfachte Demo-Familienmodell unterstützt pro Person eine Herkunftsfamilie und mehrere eigene Familienzweige mit jeweils höchstens zwei Elternteilen. Weitere Beziehungen, auch Affären, erhalten einen eigenen Zweig; beim Anlegen eines Kindes wird dieser ausgewählt. Komplexere Verwandtschaften sind noch nicht erfasst. Eigene Angaben werden nicht als Quellenbelege ausgegeben.
 
 Lokale Kartendateien: [MapLibre GL JS 5.24.2](vendor/maplibre-LICENSE.txt) und [World Atlas / Natural Earth](vendor/world-atlas-LICENSE.txt).
+
+Im geführten Modus öffnet das Minus neben jedem Plus die erfassten Beziehungen der gewählten Person. Für Eltern, Kinder, Paarbeziehungen und Geschwister lassen sich Verbindungen lösen oder Personen austauschen. Auch **Person bearbeiten → Bestehende Beziehungen bearbeiten** und der Expertenmodus bieten den Zugang. Die Vorschau nennt die betroffenen Zuordnungen; Personen werden nicht gelöscht. Beim Lösen einer Paarbeziehung bleiben gemeinsame Kinder und ihre Elternzuordnungen erhalten. Geschwister ergeben sich aus gemeinsamen Eltern: Das Lösen entfernt die genannten gemeinsamen Elternzuordnungen der ausgewählten anderen Person. Die Ersatzperson für Geschwister darf noch keine Elternzuordnung besitzen. Änderungen gelten nur für den lokalen Demo-Bestand; Forschungs-Snapshots bleiben schreibgeschützt.

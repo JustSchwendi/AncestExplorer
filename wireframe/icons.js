@@ -1,5 +1,7 @@
 // Einheitliches 24 × 24 Raster, ohne externe Icon-Schrift.
 const symbols = {
+  globe:'<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19M4.6 6.1Q12 9 19.4 6.1M4.6 17.9Q12 15 19.4 17.9"/>',
+  photo:'<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><circle cx="8" cy="9" r="1.7"/><path d="m3.5 18 5-5 3.2 3.2 5.3-6 4.5 5.2"/>',
   split:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M13 4v16"/>',
   tree:'<rect x="9" y="3" width="6" height="5" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/>',
   net:'<circle cx="12" cy="12" r="3.3"/><circle cx="5" cy="4" r="2.2"/><circle cx="20" cy="6" r="2.2"/><circle cx="4" cy="18" r="2.2"/><circle cx="18" cy="20" r="2.2"/><path d="m6.5 5.7 3.2 3.8m5 0 3.4-2.4m-3.9 7.7 2.5 3.4M6 16.7l3.2-2.6"/>',
